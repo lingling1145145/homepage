@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#060a18">
-<title>lingliong 的博客</title>
-<meta name="description" content="lingliong 的随笔、折腾记录和小站更新">
+<title>零零大人QWQ 的博客</title>
+<meta name="description" content="零零大人QWQ 的小站 · 联系我">
 <style>
   :root{
     --bg:#060a18; --card:rgba(255,255,255,.05); --line:rgba(255,255,255,.12);
@@ -41,21 +41,21 @@
   .nav a:hover,.nav a:active{color:#eafcff;border-color:rgba(94,231,255,.35);background:rgba(94,231,255,.12)}
   /* 头部 */
   .hero{
-    display:flex;gap:16px;align-items:center;padding:20px 18px;margin-bottom:16px;
+    display:flex;gap:16px;align-items:center;padding:22px 18px;margin-bottom:16px;
     background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:22px;
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     box-shadow:0 18px 50px rgba(40,120,255,.12);
   }
   .avatar{
-    width:58px;height:58px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-weight:900;font-size:20px;color:#051226;
+    width:60px;height:60px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:26px;color:#fff;text-shadow:0 2px 10px rgba(6,18,40,.35);
     background:linear-gradient(135deg,#5ee7ff,#8f7bff);
     box-shadow:0 0 26px rgba(94,231,255,.55), inset 0 -6px 14px rgba(0,0,0,.18);
   }
-  .hero h1{margin:0 0 2px;font-size:22px;letter-spacing:.5px}
+  .hero h1{margin:0 0 4px;font-size:22px;letter-spacing:.5px;line-height:1.4}
   .hero p{margin:0;font-size:13px;color:var(--muted)}
   /* 联系我 */
-  .sec-title{font-size:14px;font-weight:700;color:#b9c6ee;letter-spacing:1px;margin:22px 2px 10px;display:flex;align-items:center;gap:8px}
+  .sec-title{font-size:14px;font-weight:700;color:#b9c6ee;letter-spacing:1px;margin:24px 2px 10px;display:flex;align-items:center;gap:8px}
   .sec-title::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#5ee7ff,#9b8cff)}
   .contacts{display:flex;flex-direction:column;gap:12px}
   .qq{
@@ -72,47 +72,31 @@
     font-size:22px;background:linear-gradient(135deg,rgba(94,231,255,.22),rgba(155,140,255,.22));
     border:1px solid rgba(255,255,255,.14);
   }
+  .qq-icon.ca{font-size:20px;font-weight:900;color:#3cd35a;background:linear-gradient(135deg,rgba(60,211,90,.22),rgba(94,231,255,.16))}
   .qq-info{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
   .qq-label{font-size:12px;color:var(--muted)}
   .qq-num{font-size:19px;font-weight:800;letter-spacing:.6px;font-variant-numeric:tabular-nums;color:#eafcff}
   .qq-go{font-size:12.5px;font-weight:700;color:var(--cyan);white-space:nowrap}
-  .contact-tip{margin:10px 2px 0;font-size:12px;color:#6f7ca6;line-height:1.7}
-  /* 文章列表 */
-  .list{display:flex;flex-direction:column;gap:14px}
-  .post{
-    display:block;text-decoration:none;color:inherit;padding:18px 18px 16px;
-    background:var(--card);border:1px solid var(--line);border-radius:20px;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    transition:transform .15s, border-color .15s, box-shadow .15s;
-  }
-  .post:hover{transform:translateY(-2px);border-color:rgba(94,231,255,.45);box-shadow:0 16px 40px rgba(40,120,255,.18)}
-  .post .meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
-  .tag{
-    display:inline-block;font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;
-    color:#9fe9ff;background:rgba(94,231,255,.12);border:1px solid rgba(94,231,255,.28);
-  }
-  .post h2{margin:0 0 8px;font-size:18px;line-height:1.45;letter-spacing:.3px}
-  .post p{margin:0 0 10px;font-size:13.5px;color:#a9b4d6;line-height:1.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .more{font-size:13px;color:var(--cyan);font-weight:600}
-  .foot{margin-top:34px;text-align:center;font-size:12px;color:#6f7ca6}
+  .contact-tip{margin:12px 2px 0;font-size:12px;color:#6f7ca6;line-height:1.7}
+  .foot{margin-top:40px;text-align:center;font-size:12px;color:#6f7ca6}
   .foot a{color:inherit}
+  .foot .dom{color:#8f9bc4}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="/"><i></i>lingliong</a>
+    <a class="logo" href="/"><i></i>零零大人QWQ</a>
     <nav class="nav">
       <a href="#contact">联系我</a>
-      <a href="#posts">文章</a>
     </nav>
   </header>
 
   <section class="hero">
-    <div class="avatar">LL</div>
+    <div class="avatar">零</div>
     <div>
-      <h1>lingliong 的博客</h1>
-      <p>随笔、折腾笔记，以及这个小站的更新记录</p>
+      <h1>零零大人QWQ 的博客</h1>
+      <p>一个简单的小站，随便看看，欢迎来访 👋</p>
     </div>
   </section>
 
@@ -126,6 +110,7 @@
       </span>
       <span class="qq-go">点击添加 →</span>
     </a>
+
     <a class="qq" href="mqqapi://card/show_pslcard?src_type=internal&amp;version=1&amp;uin=528806268&amp;card_type=group&amp;source=free_quda">
       <span class="qq-icon">👥</span>
       <span class="qq-info">
@@ -134,27 +119,19 @@
       </span>
       <span class="qq-go">点击加群 →</span>
     </a>
-  </section>
-  <p class="contact-tip">点一下会自动打开 QQ 的添加页面（需已安装 QQ）；如果没反应，长按号码复制即可。</p>
 
-  <div class="sec-title" id="posts">文章</div>
-  <section class="list">
-    <a class="post" href="/posts/hello.html">
-      <div class="meta"><span class="tag">站点</span><time>2026-12-16</time></div>
-      <h2>开站啦：lingliong.loc.cc 上线记</h2>
-      <p>这个站终于从「想法」变成了能打开的页面。记一下它是怎么搭起来的：域名、GitHub Pages、CNAME 解析，还有一路踩过的几个小坑。</p>
-      <span class="more">阅读全文 →</span>
-    </a>
-
-    <a class="post" href="/posts/tinkering.html">
-      <div class="meta"><span class="tag">随笔</span><time>2026-12-08</time></div>
-      <h2>折腾手记：把东西改成自己顺手的样子</h2>
-      <p>刷机、写脚本、改界面……折腾这件事到底图什么？顺手记几条折腾前该有的习惯，以及为什么我总觉得「先备份」比什么都重要。</p>
-      <span class="more">阅读全文 →</span>
+    <a class="qq" href="https://www.coolapk.com/u/41876216" target="_blank" rel="noopener">
+      <span class="qq-icon ca">酷</span>
+      <span class="qq-info">
+        <span class="qq-label">酷安</span>
+        <span class="qq-num">41876216</span>
+      </span>
+      <span class="qq-go">点击跳转 →</span>
     </a>
   </section>
+  <p class="contact-tip">点一下会自动跳转对应的 QQ / 酷安页面（QQ 卡片需已安装 QQ）；如果没反应，长按号码复制即可。</p>
 
-  <footer class="foot">© 2026 lingliong.loc.cc · 由 GitHub Pages 托管</footer>
+  <footer class="foot">© 2026 <span class="dom">lingliong.loc.cc</span></footer>
 </div>
 </body>
 </html>
