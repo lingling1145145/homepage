@@ -51,11 +51,12 @@
   .steps ol{margin:4px 0 0;padding-left:18px}
 
   /* 顶部状态条 */
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:12px 16px;background:#fff;border-radius:22px;box-shadow:var(--shadow);font-size:13px}
-  .bar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 0 3px rgba(46,196,90,.18)}
-  .bar .who{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bar .ops{display:flex;gap:8px;flex:none}
-  .bar .ops a,.bar .ops button{border:none;background:#eef0f2;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 10px;margin-bottom:14px;padding:12px 14px;background:#fff;border-radius:22px;box-shadow:var(--shadow);font-size:13px}
+  .bar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 0 3px rgba(46,196,90,.18);vertical-align:1px}
+  .bar .who{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .bar .sync{color:var(--ink3);font-size:12px;white-space:nowrap;justify-self:end}
+  .bar .ops{display:flex;gap:8px;grid-column:1 / -1}
+  .bar .ops a,.bar .ops button{flex:1;text-align:center;border:none;background:#eef0f2;border-radius:999px;padding:9px 10px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
   .bar .ops a.go{background:var(--green-soft);color:var(--green-ink)}
 
   /* 分段标签 */
@@ -91,6 +92,14 @@
   .filebox{border:1.5px dashed #cfd4da;border-radius:16px;padding:12px 14px;background:#fff;font-size:13px;color:var(--ink2)}
   .filebox input[type=file]{width:100%;font-size:13px;margin-top:6px}
   .hint{font-size:12px;color:var(--ink3);margin:4px 4px 0;line-height:1.6}
+  .hint b{color:var(--ink2);font-weight:600}
+  .filerow{display:flex;gap:10px;align-items:center}
+  .filerow > *{min-width:0}
+  .curfile{margin:-4px 4px 12px;font-size:12px;color:var(--ink3);word-break:break-all;line-height:1.6}
+  .curfile a{color:#2c74f0;text-decoration:none;margin-left:6px}
+  .split{display:flex;gap:10px}
+  .split .field{flex:1;min-width:0}
+  .avatar-pick{flex:1;min-width:0}
 
   /* 提示条 */
   .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:rgba(24,28,34,.92);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:99}
@@ -136,7 +145,8 @@
   <!-- 已登录 -->
   <section id="panel" hidden>
     <div class="bar">
-      <span class="who"><span class="dot"></span><span id="whoTxt">已连接</span></span>
+      <span class="who" id="whoTxt">已连接</span>
+      <span class="sync" id="syncTxt"></span>
       <span class="ops"><a class="go" id="visitBtn" href="http://lingliong.loc.cc" target="_blank" rel="noopener">看网站</a><button id="reloadBtn">刷新</button><button id="logoutBtn">退出</button></span>
     </div>
 
@@ -156,12 +166,14 @@
 
     <div id="view-apps" hidden>
       <div class="list" id="appList"></div>
+      <div class="empty" id="appEmpty" hidden>还没有应用下载项，点下面的按钮添加第一条吧</div>
       <div class="addbar"><button class="btn block" id="addApp">＋ 新增应用下载</button></div>
       <p class="hint">对应网站首页的「应用下载」卡片。</p>
     </div>
 
     <div id="view-links" hidden>
       <div class="list" id="linkList"></div>
+      <div class="empty" id="linkEmpty" hidden>还没有联系项，点下面的按钮添加第一条吧</div>
       <div class="addbar"><button class="btn block" id="addLink">＋ 新增联系项</button></div>
       <p class="hint">对应网站首页的「联系我」卡片，如 QQ、QQ 群、酷安等，点一下自动跳转。</p>
     </div>
@@ -172,7 +184,7 @@
         <p class="desc">上传一张新图片会替换网站上的圆形头像（首页、资源页和后台都会更新）。建议正方形图片，≤ 5MB。</p>
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
           <img id="avatarPrev" src="/avatar.jpg" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(20,24,30,.12);flex:none">
-          <div style="flex:1;min-width:0"><input type="file" id="avatarFile" accept="image/*" style="width:100%;font-size:13px"></div>
+          <div class="avatar-pick"><input type="file" id="avatarFile" accept="image/*" style="width:100%;font-size:13px"></div>
         </div>
         <button class="btn block" id="saveAvatar">上传并更换头像</button>
       </div>
@@ -211,6 +223,18 @@
   };
   var CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''};
   var SITE = null, SITE_SHA = null;
+  var sheetSaving = false, lastSync = 0;
+  var DEFAULT_APK_TYPE = 'application/vnd.android.package-archive';
+  var MIME = {apk:DEFAULT_APK_TYPE, zip:'application/zip', '7z':'application/x-7z-compressed', rar:'application/vnd.rar', pdf:'application/pdf', txt:'text/plain; charset=utf-8', md:'text/markdown; charset=utf-8', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', gif:'image/gif', mp3:'audio/mpeg', mp4:'video/mp4', doc:'application/msword', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls:'application/vnd.ms-excel', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', json:'application/json'};
+  function guessType(name){
+    var m = String(name || '').match(/\.([A-Za-z0-9]+)$/);
+    return (m && MIME[m[1].toLowerCase()]) || 'application/octet-stream';
+  }
+  function fmtClock(d){
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function markSync(){ lastSync = Date.now(); var el = $('syncTxt'); if(el) el.textContent = '已同步 ' + fmtClock(new Date(lastSync)); }
   var TONES = [['teal','青色'],['green','绿色'],['blue','蓝色'],['orange','橙色'],['violet','紫色'],['pink','粉色']];
   var $ = function(id){ return document.getElementById(id); };
 
@@ -297,6 +321,7 @@
     if(SITE_SHA) body.sha = SITE_SHA;
     return gh('PUT', 'contents/data/site.json', body).then(function(r){
       SITE_SHA = r.content.sha;
+      markSync();
       toast('已保存 ✓ 约 30～60 秒后网站生效');
     }).catch(function(e){
       if(/409|sha/i.test(e.message)) throw new Error('保存冲突：数据在别处被改过，请刷新页面重试');
@@ -362,7 +387,9 @@
   }
   function showPanel(){
     $('loginView').hidden = true; $('panel').hidden = false;
-    $('whoTxt').textContent = CFG.owner + '/' + CFG.repo;
+    if(!lastSync) lastSync = Date.now();
+    $('whoTxt').innerHTML = '<span class="dot"></span>' + esc(CFG.owner + '/' + CFG.repo);
+    $('syncTxt').textContent = lastSync ? '已同步 ' + fmtClock(new Date(lastSync)) : '';
     $('pfName').value = SITE.profile.name || '';
     $('pfSub').value = SITE.profile.sub || '';
     $('avatarPrev').src = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
@@ -384,18 +411,23 @@
     }).join('');
     // 应用
     var ap = SITE.apps || [];
-    $('appList').innerHTML = ap.length ? ap.map(function(a, i){
+    $('appList').hidden = ap.length === 0; $('appEmpty').hidden = ap.length > 0;
+    $('appList').innerHTML = ap.map(function(a, i){
       return '<div class="row">' + toneTile(a.icon, a.tone, a.title) +
         '<div class="info"><div class="t">' + esc(a.title) + '</div><div class="s">' + esc(a.sub || '') + '</div></div>' +
         '<div class="acts"><button data-act="edit" data-i="' + i + '">编辑</button><button class="del" data-act="del" data-i="' + i + '">删除</button></div></div>';
-    }).join('') : '<div class="empty">还没有应用下载项</div>';
+    }).join('');
     // 联系
     var lk = SITE.links || [];
-    $('linkList').innerHTML = lk.length ? lk.map(function(l, i){
+    $('linkList').hidden = lk.length === 0; $('linkEmpty').hidden = lk.length > 0;
+    $('linkList').innerHTML = lk.map(function(l, i){
       return '<div class="row">' + toneTile(l.icon, l.tone, l.title) +
         '<div class="info"><div class="t">' + esc(l.title) + '</div><div class="s">' + esc(l.sub || '') + '</div></div>' +
         '<div class="acts"><button data-act="edit" data-i="' + i + '">编辑</button><button class="del" data-act="del" data-i="' + i + '">删除</button></div></div>';
-    }).join('') : '<div class="empty">还没有联系项</div>';
+    }).join('');
+  }
+  function resync(){
+    return loadSite().then(function(){ renderAll(); showPanel(); }).catch(function(){});
   }
 
   // 列表点击（编辑/删除）
@@ -408,7 +440,7 @@
         if(!confirm('确定删除「' + (SITE[key][i].name || SITE[key][i].title) + '」吗？')) return;
         SITE[key].splice(i, 1); renderAll();
         toast('<span class="spin"></span>正在保存…', true);
-        saveSite('Delete ' + label).catch(function(err){ hideToast(); alert(err.message); });
+        saveSite('Delete ' + label).catch(function(err){ hideToast(); alert(err.message); resync(); });
       }
     });
   }
@@ -434,10 +466,10 @@
   }
   function closeSheet(){
     $('mask').hidden = true; $('sheetBody').innerHTML = '';
-    document.body.style.overflow = '';
+    document.body.style.overflow = ''; sheetSaving = false;
   }
-  $('sheetClose').addEventListener('click', closeSheet);
-  $('mask').addEventListener('click', function(e){ if(e.target === $('mask') && !$('saveBtn')) closeSheet(); });
+  $('sheetClose').addEventListener('click', function(){ if(!sheetSaving) closeSheet(); });
+  $('mask').addEventListener('click', function(e){ if(e.target === $('mask') && !sheetSaving) closeSheet(); });
 
   function openEditor(key, idx){
     var isNew = idx == null;
@@ -445,44 +477,67 @@
     var d = isNew ? {} : SITE[key][idx];
     var orderBtns = isNew ? '' : '<div class="row-btn" style="margin-bottom:12px"><button class="btn ghost small" id="moveUp">↑ 上移</button><button class="btn ghost small" id="moveDown">↓ 下移</button></div>';
     var curFile = '';
-    if(!isNew && key === 'resources' && d.file) curFile = '<p class="hint" style="margin:-4px 4px 12px;word-break:break-all">当前文件：' + esc(d.file) + '</p>';
-    if(!isNew && key === 'apps' && d.href) curFile = '<p class="hint" style="margin:-4px 4px 12px;word-break:break-all">当前地址：' + esc(d.href) + '</p>';
+    function fileLink(u){ return /^https?:/i.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">打开 ↗</a>' : ''; }
+    if(!isNew && key === 'resources' && d.file) curFile = '<p class="curfile">当前文件：' + esc(d.file) + fileLink(d.file) + '</p>';
+    if(!isNew && key === 'apps' && d.href) curFile = '<p class="curfile">当前地址：' + esc(d.href) + fileLink(d.href) + '</p>';
     var html = '', btns = '<div class="row-btn"><button class="btn ghost" id="cancelBtn">取消</button><button class="btn" id="saveBtn">保存</button></div>';
     if(key === 'resources'){
       html = orderBtns + '<div class="card">' +
         field('名称 *', 'fName', d.name, '例如：K90Max 工具箱') +
         field('说明', 'fDesc', d.desc, '例如：v1.2 · 18 MB · 安卓通用') +
-        field('图标字', 'fIcon', d.z, '留空自动用名称第一个字', '显示在左侧方块里，建议 1 个字') +
-        toneField('fTone', d.tone) +
         curFile +
         fileBlock('fFile') +
-        field('文件地址', 'fHref', /^https?:|^downloads\//.test(d.file||'') ? d.file : '', 'downloads/xxx.apk 或 https://…') +
-        field('下载后的文件名', 'fSave', d.save, '例如：一键解锁-骁龙版.apk', '选填') +
-        field('文件类型', 'fType', d.type || 'application/vnd.android.package-archive', 'APK 默认不用改') +
+        field('文件地址', 'fHref', d.file || '', 'downloads/xxx.apk 或 https://…', '上传了新文件会替换这里') +
+        '<div class="split">' +
+        field('下载后的文件名', 'fSave', d.save, '选填') +
+        field('图标字', 'fIcon', d.z, '留空自动取首字') +
+        '</div>' +
+        toneField('fTone', d.tone) +
+        field('文件类型', 'fType', d.type || DEFAULT_APK_TYPE, '选填，自动识别') +
         '</div>' + btns;
     } else if(key === 'apps'){
       html = orderBtns + '<div class="card">' +
         field('标题 *', 'fTitle', d.title, '例如：一键解锁 · 骁龙版') +
         field('说明', 'fSub', d.sub, '例如：v3.13 · 72.3 MB') +
-        field('图标字', 'fIcon', d.icon, '例如：骁', '') +
-        toneField('fTone', d.tone) +
         curFile +
         fileBlock('fFile') +
-        field('下载地址', 'fHref', d.href, 'https://… 或 downloads/xxx.apk', '上传了文件可以不填') +
-        field('文件类型', 'fType', d.type || 'application/vnd.android.package-archive') +
+        field('下载地址', 'fHref', d.href, 'https://… 或 downloads/xxx.apk', '上传了新文件会替换这里') +
+        '<div class="split">' +
+        field('图标字', 'fIcon', d.icon, '例如：骁', '') +
+        toneField('fTone', d.tone) +
+        '</div>' +
+        field('文件类型', 'fType', d.type || DEFAULT_APK_TYPE, '选填，自动识别') +
         '</div>' + btns;
     } else if(key === 'links'){
       html = orderBtns + '<div class="card">' +
         field('标题 *', 'fTitle', d.title, '例如：我的 QQ 号') +
         field('副标题', 'fSub', d.sub, '例如：2094247752 · 点击添加') +
         field('跳转链接 *', 'fHref', d.href, 'mqqapi://… 或 https://…') +
-        field('图标', 'fIcon', d.icon, 'qq / group，或任意一个字（如：酷）', 'qq=企鹅图标，group=群组图标') +
+        '<div class="split">' +
+        field('图标', 'fIcon', d.icon, 'qq / group 或单字', 'qq=企鹅，group=群组') +
         toneField('fTone', d.tone) +
+        '</div>' +
         '<div class="field"><label>打开方式</label><select class="inp" id="fBlank"><option value="">当前页面打开（QQ 跳转选这个）</option><option value="1"' + (d.blank?' selected':'') + '>新窗口打开（网页链接选这个）</option></select></div>' +
         '</div>' + btns;
     }
     openSheet(isNew ? ({resources:'新增资源', apps:'新增应用下载', links:'新增联系项'}[key]) : '编辑', html);
     $('cancelBtn').addEventListener('click', closeSheet);
+    if($('fFile')){
+      $('fFile').addEventListener('change', function(){
+        var f = this.files[0]; if(!f) return;
+        var base = f.name.replace(/\.[^.]+$/, '');
+        var tc = $('fType');
+        if(tc && (!tc.value.trim() || tc.value.trim() === DEFAULT_APK_TYPE)) tc.value = guessType(f.name);
+        if(key === 'resources'){
+          if($('fName') && !$('fName').value.trim()) $('fName').value = base;
+          if($('fSave') && !$('fSave').value.trim()) $('fSave').value = f.name;
+          if($('fDesc') && !$('fDesc').value.trim()) $('fDesc').value = fmtSize(f.size);
+        } else {
+          if($('fTitle') && !$('fTitle').value.trim()) $('fTitle').value = base;
+          if($('fSub') && !$('fSub').value.trim()) $('fSub').value = fmtSize(f.size);
+        }
+      });
+    }
     function bindMove(){
       if(isNew) return;
       function mv(delta){
@@ -492,7 +547,7 @@
         curIdx = j;
         renderAll();
         toast('<span class="spin"></span>正在保存顺序…', true);
-        saveSite('Reorder ' + key).catch(function(err){ hideToast(); alert(err.message); });
+        saveSite('Reorder ' + key).catch(function(err){ hideToast(); alert(err.message); resync(); });
       }
       $('moveUp').addEventListener('click', function(){ mv(-1); });
       $('moveDown').addEventListener('click', function(){ mv(1); });
@@ -505,18 +560,20 @@
       var item = {};
       if(key === 'resources'){
         if(!val('fName')) return alert('请填写名称');
-        item = {name: val('fName'), desc: val('fDesc'), z: val('fIcon') || val('fName').charAt(0), tone: val('fTone'), save: val('fSave'), type: val('fType') || 'application/vnd.android.package-archive', file: val('fHref')};
+        item = {name: val('fName'), desc: val('fDesc'), z: val('fIcon') || val('fName').charAt(0), tone: val('fTone'), save: val('fSave'), type: val('fType') || DEFAULT_APK_TYPE, file: val('fHref')};
         if(!$('fFile').files[0] && !item.file) return alert('请上传一个文件，或填写文件地址');
       } else if(key === 'apps'){
         if(!val('fTitle')) return alert('请填写标题');
-        item = {title: val('fTitle'), sub: val('fSub'), icon: val('fIcon') || val('fTitle').charAt(0), tone: val('fTone'), href: val('fHref'), type: val('fType') || 'application/vnd.android.package-archive'};
+        item = {title: val('fTitle'), sub: val('fSub'), icon: val('fIcon') || val('fTitle').charAt(0), tone: val('fTone'), href: val('fHref'), type: val('fType') || DEFAULT_APK_TYPE};
         if(!$('fFile').files[0] && !item.href) return alert('请上传文件，或填写下载地址');
       } else if(key === 'links'){
         if(!val('fTitle') || !val('fHref')) return alert('请填写标题和跳转链接');
         item = {title: val('fTitle'), sub: val('fSub'), href: val('fHref'), icon: val('fIcon') || val('fTitle').charAt(0), tone: val('fTone')};
         if(val('fBlank')) item.blank = true;
       }
-      btn.disabled = true; btn.style.opacity = .7;
+      if(sheetSaving) return;
+      sheetSaving = true;
+      btn.disabled = true; btn.style.opacity = .7; btn.innerHTML = '<span class="spin"></span>保存中…';
       var fileEl = $('fFile'), file = fileEl && fileEl.files ? fileEl.files[0] : null;
       var p = Promise.resolve();
       if(file){
@@ -532,11 +589,12 @@
         if(isNew) SITE[key].push(item); else SITE[key][curIdx] = item;
         return saveSite((isNew ? 'Add ' : 'Edit ') + key);
       }).then(function(){
+        sheetSaving = false;
         closeSheet(); renderAll();
         if(key === 'site'){ $('pfName').value = SITE.profile.name; $('pfSub').value = SITE.profile.sub; }
       }).catch(function(err){
-        hideToast(); alert(err.message || String(err));
-        btn.disabled = false; btn.style.opacity = 1;
+        sheetSaving = false; hideToast(); alert(err.message || String(err));
+        btn.disabled = false; btn.style.opacity = 1; btn.textContent = '保存';
       });
     });
   }
@@ -557,9 +615,9 @@
   $('saveProfile').addEventListener('click', function(){
     var n = $('pfName').value.trim(), sb = $('pfSub').value.trim();
     if(!n) return alert('站点名称不能为空');
-    SITE.profile = {name:n, sub:sb};
+    SITE.profile.name = n; SITE.profile.sub = sb;
     toast('<span class="spin"></span>正在保存…', true);
-    saveSite('Update profile').catch(function(err){ hideToast(); alert(err.message); });
+    saveSite('Update profile').then(function(){ renderAll(); }).catch(function(err){ hideToast(); alert(err.message); resync(); });
   });
 
   // ---------- 登录 / 退出 ----------
@@ -573,6 +631,7 @@
       if(repo.permissions && repo.permissions.push === false) throw new Error('这个 Token 对该仓库没有写入权限，请按说明把 Contents 设为 Read and write');
       return loadSite();
     }).then(function(){
+      markSync();
       localStorage.setItem(CFG_KEY, JSON.stringify(CFG));
       $('loginBtn').disabled = false; $('loginBtn').textContent = '连接仓库';
       $('inToken').value = '';
@@ -584,9 +643,15 @@
   });
   $('reloadBtn').addEventListener('click', function(){
     toast('<span class="spin"></span>正在刷新…', true);
-    loadSite().then(function(){ hideToast(); showPanel(); toast('已同步最新数据'); }).catch(function(e){ hideToast(); alert('刷新失败：' + (e.message || e)); });
+    loadSite().then(function(){ markSync(); hideToast(); showPanel(); toast('已同步最新数据'); }).catch(function(e){ hideToast(); alert('刷新失败：' + (e.message || e)); });
   });
   $('tokEye').addEventListener('change', function(){ $('inToken').type = this.checked ? 'text' : 'password'; });
+  var avatarObjUrl = null;
+  $('avatarFile').addEventListener('change', function(){
+    var f = this.files[0];
+    if(avatarObjUrl){ URL.revokeObjectURL(avatarObjUrl); avatarObjUrl = null; }
+    if(f && /^image\//.test(f.type)){ avatarObjUrl = URL.createObjectURL(f); $('avatarPrev').src = avatarObjUrl; }
+  });
   $('saveAvatar').addEventListener('click', function(){
     var f = $('avatarFile').files[0];
     if(!f) return alert('请先选择一张图片');
@@ -596,6 +661,7 @@
       SITE.profile.avatarV = String(Date.now());
       return saveSite('Update avatar version');
     }).then(function(){
+      if(avatarObjUrl){ URL.revokeObjectURL(avatarObjUrl); avatarObjUrl = null; }
       $('avatarPrev').src = '/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV);
       $('avatarFile').value = '';
       btn.disabled = false; btn.style.opacity = 1;
