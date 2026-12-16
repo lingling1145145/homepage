@@ -130,6 +130,15 @@
   }
   .hint b{color:var(--ink);font-weight:600}
 
+
+  /* 下载区 */
+  .dl-sec{margin-top:22px}
+  .ico.sd{background:linear-gradient(150deg,#6fa8ff 0%,#3467f5 100%);font-weight:700;font-size:19px}
+  .ico.dt{background:linear-gradient(150deg,#59e0c8 0%,#12a89a 100%);font-weight:700;font-size:19px}
+  .pill.sd{background:linear-gradient(180deg,#4f93ff 0%,#2a6cf0 100%);box-shadow:0 6px 14px rgba(52,130,255,.32), inset 0 1px 0 rgba(255,255,255,.35)}
+  .pill.dt{background:linear-gradient(180deg,#3fd6c0 0%,#149e90 100%);box-shadow:0 6px 14px rgba(20,168,154,.3), inset 0 1px 0 rgba(255,255,255,.35)}
+  .meta .v small{font-size:13px;font-weight:500;color:var(--ink3);margin-left:6px;letter-spacing:0}
+
   footer{
     margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:4px;
     color:var(--ink3);font-size:12px;letter-spacing:.2px;
@@ -175,6 +184,23 @@
   </section>
 
   <p class="hint">点一下会自动跳转到对应的 <b>QQ / 酷安</b> 页面（QQ 卡片需手机已安装 QQ）；如果没反应，长按号码复制即可。</p>
+
+  <div class="dl-sec">
+    <div class="sec-title"><span>应用下载</span><span>点击直接下载</span></div>
+    <section class="card">
+      <a class="row" href="downloads/unlock-snapdragon-3.13.apk" download="一键解锁-骁龙版-3.13.apk" type="application/vnd.android.package-archive">
+        <span class="ico sd">骁</span>
+        <span class="meta"><span class="k">一键解锁 · 骁龙版</span><span class="v">v3.13<small>72.3 MB · APK</small></span></span>
+        <span class="pill sd">下载</span>
+      </a>
+      <a class="row" href="downloads/unlock-dimensity-1.27.apk" download="一键解锁-天玑版-1.27.apk" type="application/vnd.android.package-archive">
+        <span class="ico dt">玑</span>
+        <span class="meta"><span class="k">一键解锁 · 天玑版</span><span class="v">v1.27<small>60.4 MB · APK</small></span></span>
+        <span class="pill dt">下载</span>
+      </a>
+    </section>
+    <p class="hint">两版按手机处理器选择：<b>骁龙版</b>适用于高通骁龙机型，<b>天玑版</b>适用于联发科天玑机型；下载后点开安装即可。</p>
+  </div>
 
   <footer>
     <span>© 2026 零零大人QWQ</span>
