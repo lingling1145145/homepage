@@ -46,5 +46,15 @@
       "type": "application/vnd.android.package-archive"
     }
   ],
-  "resources": []
+  "resources": [
+    {
+      "name": "111",
+      "desc": "",
+      "z": "1",
+      "tone": "teal",
+      "save": "",
+      "type": "application/vnd.android.package-archive",
+      "file": "http://lingliong.loc.cc/admin.html"
+    }
+  ]
 }
