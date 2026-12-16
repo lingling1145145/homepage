@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
+<script type="application/ld+json" id="ldjson">
+{"@context":"https://schema.org","@type":"WebSite","name":"零零大人QWQ","url":"https://lingliong.loc.cc/","description":"零零大人QWQ 的小站 · 联系方式与应用下载"}
+</script>
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="apple-mobile-web-app-title" content="零零大人QWQ">
@@ -107,6 +110,8 @@
   .tile.pink{background:#ffe6ef;color:#e0407c}
   .tile.teal{background:#dcf5f1;color:#0fa595}
   .tile .zi{font-weight:700;font-size:18px;line-height:1}
+  .tile img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+  .tile img.fallback{display:none}
   .txt{flex:1;min-width:0}
   .txt .t{display:block;font-size:16.5px;font-weight:600;color:var(--ink);line-height:1.35}
   .txt .s{display:block;margin-top:1px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:.2px}
@@ -238,6 +243,30 @@
 
   /* 资源分类胶囊 */
   .chips{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .mir{display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:11.5px;font-weight:600;color:#2c74f0;letter-spacing:.1px}
+  .mir svg{width:11px;height:11px;flex:none}
+  .mir:active{opacity:.6}
+
+  /* 赞助 / 打赏卡片 */
+  .sponsor{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:20px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+  .sponsor .spt{font-size:16.5px;font-weight:700;color:var(--ink)}
+  .sponsor .spd{font-size:13px;color:var(--ink2);line-height:1.65;max-width:300px;white-space:pre-line}
+  .sponsor img{width:172px;max-width:74%;border-radius:16px;display:block;background:#f2f4f6;border:1px solid rgba(21,23,26,.05)}
+  .sponsor .spa{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 18px;border-radius:999px;background:var(--green-soft);color:var(--green-ink);font-size:13px;font-weight:600}
+  .sponsor .spa:active{transform:scale(.96)}
+
+  /* 下载线路选择底部弹层 */
+  .fmask{position:fixed;inset:0;background:rgba(15,18,24,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+  .fsheet{width:100%;max-width:480px;background:var(--card);border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.18);animation:fsUp .24s cubic-bezier(.2,.8,.2,1)}
+  @keyframes fsUp{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .fsheet .fh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
+  .fsheet .fh b{font-size:16px}
+  .fsheet .fh button{border:none;background:#eef0f2;color:var(--ink);width:30px;height:30px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer}
+  .fline{display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:14px;background:var(--press);margin-top:8px;cursor:pointer}
+  .fline:active{filter:brightness(.95)}
+  .fline .fn{font-size:13.5px;font-weight:700;flex:none}
+  .fline .fu{flex:1;min-width:0;font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fline .fg{font-size:11.5px;color:var(--green-ink);font-weight:600;flex:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{
     flex:none;border:none;background:var(--card);color:var(--ink2);font:inherit;font-size:13px;font-weight:600;
@@ -302,6 +331,11 @@
     .chip{box-shadow:0 1px 2px rgba(0,0,0,.25)}
     .chip.on{color:#08150c;box-shadow:0 4px 10px rgba(0,0,0,.35)}
     .newbadge{background:rgba(229,72,77,.2);color:#ff8d91}
+    .mir{color:#7fb0ff}
+    .sponsor img{background:#24282e;border-color:rgba(255,255,255,.08)}
+    .fsheet .fh button{background:#2a2f36;color:var(--ink)}
+    .fline{background:rgba(255,255,255,.07)}
+    .fline .fg{color:#8fe0a8}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -369,6 +403,11 @@
   </section>
   <p class="note">两版按处理器选择：骁龙版适用于高通骁龙机型，天玑版适用于联发科天玑机型，下载后点开安装即可。</p>
 
+  <div id="sponsorWrap" hidden>
+    <div class="sec"><span class="st">赞助支持</span><span class="sr">感谢你的支持</span></div>
+    <section class="sponsor" id="sponsorCard"></section>
+  </div>
+
   <footer class="foot">
     <div class="stats" aria-label="访问统计">
       <span class="vstat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>总访问次数 <b class="visit-total loading">…</b></span>
@@ -424,20 +463,41 @@
   <a href="#resources" data-page="res" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg><span>资源</span></a>
 </nav>
 <button class="topbtn" id="topBtn" type="button" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg></button>
+<div class="fmask" id="dlMask" hidden>
+  <div class="fsheet" role="dialog" aria-modal="true" aria-label="选择下载线路">
+    <div class="fh"><b id="dlSheetTitle">选择下载线路</b><button type="button" id="dlSheetClose" aria-label="关闭">×</button></div>
+    <div id="dlLines"></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
   /* 站点数据来自 data/site.json（由 /admin.html 后台写入）；下面的静态内容是没有 JS 或读取失败时的兜底 */
   (function(){
     var SITE = null;
-    var QQ_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c-3 0-5.1 2.2-5.1 5.2 0 1.5.5 2.7 1.3 3.6-.9.7-1.7 1.9-2 3.3-.2.9.3 1.3.9 1 .7-.4 1.2-.9 1.6-1.4.8.5 1.9.9 3.3.9s2.5-.4 3.3-.9c.4.5.9 1 1.6 1.4.6.3 1.1-.1.9-1-.3-1.4-1.1-2.6-2-3.3.8-.9 1.3-2.1 1.3-3.6 0-3-2.1-5.2-5.1-5.2Z"/></svg>';
-    var GROUP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.2 19.2c.3-3 2.6-4.9 5.8-4.9s5.5 1.9 5.8 4.9"/><circle cx="16.6" cy="9.4" r="2.4"/><path d="M16.2 14.6c2.3.2 4 1.7 4.3 4.1"/></svg>';
+    var ICON_SVG = {
+      qq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c-3 0-5.1 2.2-5.1 5.2 0 1.5.5 2.7 1.3 3.6-.9.7-1.7 1.9-2 3.3-.2.9.3 1.3.9 1 .7-.4 1.2-.9 1.6-1.4.8.5 1.9.9 3.3.9s2.5-.4 3.3-.9c.4.5.9 1 1.6 1.4.6.3 1.1-.1.9-1-.3-1.4-1.1-2.6-2-3.3.8-.9 1.3-2.1 1.3-3.6 0-3-2.1-5.2-5.1-5.2Z"/></svg>',
+      group: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.2 19.2c.3-3 2.6-4.9 5.8-4.9s5.5 1.9 5.8 4.9"/><circle cx="16.6" cy="9.4" r="2.4"/><path d="M16.2 14.6c2.3.2 4 1.7 4.3 4.1"/></svg>',
+      wx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 4.5C5.9 4.5 3 6.9 3 9.9c0 1.6.8 3 2.1 4l-.6 2 2.2-1.1c.8.2 1.7.4 2.7.4 3.5 0 6.4-2.4 6.4-5.3S12.9 4.5 9.4 4.5Z"/><path d="M14.4 8.9c3 0 5.4 2 5.4 4.6 0 1.4-.7 2.6-1.8 3.4l.5 1.8-1.9-.9c-.7.2-1.4.3-2.1.3-2.6 0-4.8-1.5-5.2-3.6"/><circle cx="7.6" cy="9.2" r=".7" fill="currentColor" stroke="none"/><circle cx="11.3" cy="9.2" r=".7" fill="currentColor" stroke="none"/></svg>',
+      bili: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 3l2 3M16 3l-2 3M8.5 11v2.5M15.5 11v2.5"/></svg>',
+      github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.3a9.7 9.7 0 0 0-3.1 18.9c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.4 2.3 1 4.5-.9.6-.2 1.3-.2 2.3-.4.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.8 0-1.1.4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.5 1 2.6 0 3.7-2.3 4.6-4.4 4.8.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.7 9.7 0 0 0 12 2.3Z"/></svg>',
+      mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4.5 8.2 12 13.2l7.5-5"/></svg>',
+      tg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4.2 3.7 10.8c-.7.3-.7 1.2 0 1.5l4.1 1.4 1.5 4.6c.2.6 1 .8 1.5.3l2.2-2.2 4 2.9c.5.4 1.3.1 1.4-.6l2.6-13.6c.1-.7-.5-1.2-1.2-.9Z"/><path d="M7.8 13.7 17.3 7.4"/></svg>',
+      douyin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4v10.2a3.4 3.4 0 1 1-3-3.4"/><path d="M14.5 4c.5 2.4 2 3.8 4.3 4"/></svg>',
+      xhs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+      weibo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+      alipay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 7.5l3.5 4 3.5-4M12 11.5v5M8.5 13h7"/></svg>',
+      pan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 18.5h9.6a4 4 0 0 0 .6-8 5.4 5.4 0 0 0-10.4 1.5 3.3 3.3 0 0 0 .2 6.5Z"/></svg>',
+      web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.3-3.6-8.5S9.6 5.9 12 3.5Z"/></svg>'
+    };
     var DOWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>';
     var CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+    var MIR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11a4 4 0 0 1 0 8H9"/><path d="M7 12l-3 3 3 3"/><path d="M4 17h9"/></svg>';
 
     function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-    function tile(icon, tone, fallback){
-      var svg = icon === 'qq' ? QQ_SVG : icon === 'group' ? GROUP_SVG : '';
+    function tile(icon, tone, fallback, img){
+      if(img) return '<span class="tile ' + esc(tone || 'teal') + '"><img src="' + esc(img) + '" alt="" loading="lazy"></span>';
+      var svg = (icon && Object.prototype.hasOwnProperty.call(ICON_SVG, icon)) ? ICON_SVG[icon] : '';
       if (svg) return '<span class="tile ' + esc(tone || 'blue') + '">' + svg + '</span>';
       var ch = icon || fallback || '?';
       return '<span class="tile ' + esc(tone || 'teal') + '"><span class="zi">' + esc(ch) + '</span></span>';
@@ -465,22 +525,64 @@
         }).join('');
       }
       if (SITE.apps){
+        MIRROR_MAP = {};
         document.getElementById('appList').innerHTML = SITE.apps.map(function(it){
           var k = itemKey(it);
+          registerMirrors(it, k, true);
           return '<a class="item" href="' + esc(it.href) + '"' + (it.type ? ' type="' + esc(it.type) + '"' : '') + ' data-dl="1" data-key="' + esc(k) + '">' +
-            tile(it.icon, it.tone, it.title) +
-            '<span class="txt"><span class="t">' + esc(it.title) + newBadge(it) + '</span><span class="s">' + esc(it.sub) + '</span><span class="dln" data-dln="' + esc(k) + '">已下载 …</span></span>' +
+            tile(it.icon, it.tone, it.title, it.iconImg) +
+            '<span class="txt"><span class="t">' + esc(it.title) + newBadge(it) + '</span><span class="s">' + esc(it.sub) + '</span>' + mirPill(it, k) + '<span class="dln" data-dln="' + esc(k) + '">已下载 …</span></span>' +
             '<span class="dlbtn">' + DOWN_SVG + '</span></a>';
         }).join('');
       }
       renderRes();
+      renderSponsor();
+      updateLd();
       ensureDlCounts();
       checkSiteUpdate();
     }
 
-    /* ---------- 下载次数 / NEW 标记 / 更新提示 ---------- */
+    function renderSponsor(){
+      var sw = document.getElementById('sponsorWrap'), card = document.getElementById('sponsorCard');
+      if (!sw || !card) return;
+      var sp = SITE && SITE.sponsor;
+      if (sp && sp.enabled && (sp.img || sp.desc || sp.url)){
+        var html = '';
+        if (sp.title) html += '<div class="spt">' + esc(sp.title) + '</div>';
+        if (sp.desc) html += '<div class="spd">' + esc(sp.desc) + '</div>';
+        if (sp.img) html += '<img src="' + esc(sp.img) + '" alt="赞助码" loading="lazy">';
+        if (sp.url) html += '<a class="spa" href="' + esc(sp.url) + '" target="_blank" rel="noopener">前往支持 →</a>';
+        card.innerHTML = html; sw.hidden = false;
+      } else { card.innerHTML = ''; sw.hidden = true; }
+    }
+
+    function updateLd(){
+      try{
+        var ld = {"@context":"https://schema.org","@type":"WebSite","name":(SITE.profile && SITE.profile.name) || '零零大人QWQ',"url":"https://lingliong.loc.cc/","description":"零零大人QWQ 的小站 · 联系方式与应用下载"};
+        var items = [];
+        (SITE.apps || []).forEach(function(a){
+          if (!a || !a.title) return;
+          var o = {"@type":"SoftwareApplication","name":a.title,"operatingSystem":"Android","applicationCategory":"Utilities"};
+          if (a.href) o.downloadUrl = a.href;
+          if (a.sub) o.description = a.sub;
+          items.push(o);
+        });
+        (SITE.resources || []).forEach(function(r){
+          if (!r || !r.name) return;
+          var o = {"@type":"CreativeWork","name":r.name};
+          if (r.file) o.url = r.file;
+          if (r.desc) o.description = r.desc;
+          items.push(o);
+        });
+        if (items.length) ld.mainEntity = {"@type":"ItemList","itemListElement":items.map(function(x, i){ x.position = i + 1; return x; })};
+        var el = document.getElementById('ldjson');
+        if (el) el.textContent = JSON.stringify(ld);
+      }catch(e){}
+    }
+
+    /* ---------- 下载次数 / NEW 标记 / 更新提示 / 多线路 ---------- */
     var COUNT_NS = 'lingliong-loc-cc';
-    var dlCounts = {}, dlPending = {};
+    var dlCounts = {}, dlPending = {}, MIRROR_MAP = {};
     function itemKey(it){
       it = it || {};
       if (it.id) return 'dl-' + String(it.id);
@@ -489,6 +591,70 @@
       for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
       return 'dl-h' + h.toString(36);
     }
+    function registerMirrors(it, k, isApp){
+      var ms = Array.isArray(it.mirrors) ? it.mirrors.map(function(u){ return String(u || '').trim(); }).filter(Boolean) : [];
+      if (!ms.length) return;
+      var primary = String(isApp ? (it.href || '') : (it.file || ''));
+      MIRROR_MAP[k] = {title: isApp ? (it.title || '') : (it.name || ''), urls: [primary].concat(ms), save: it.save || '', type: it.type || '', app: !!isApp};
+    }
+    function mirPill(it, k){
+      var ms = Array.isArray(it.mirrors) ? it.mirrors.filter(Boolean) : [];
+      if (!ms.length) return '';
+      return '<span class="mir" data-mir="' + esc(k) + '" role="button" tabindex="0">' + MIR_SVG + '备用线路 ' + ms.length + '</span>';
+    }
+    function hitDl(k){
+      if (!k) return;
+      if (typeof dlCounts[k] === 'number'){ dlCounts[k]++; paintDlCounts(); }
+      try{ fetch('https://abacus.jasoncameron.dev/hit/' + COUNT_NS + '/' + k, {keepalive:true, cache:'no-store'}).catch(function(){}); }catch(err){}
+    }
+    function fmtHost(u){
+      try{ return new URL(u, location.href).hostname || String(u).slice(0, 40); }catch(e){ return String(u).slice(0, 40); }
+    }
+    var dlSheetKey = null;
+    function openMirrors(k){
+      var info = MIRROR_MAP[k]; if (!info || !info.urls || !info.urls.length) return;
+      dlSheetKey = k;
+      document.getElementById('dlSheetTitle').textContent = (info.title || '选择下载线路') + ' · 选择线路';
+      document.getElementById('dlLines').innerHTML = info.urls.map(function(u, i){
+        return '<div class="fline" data-lu="' + esc(u) + '" role="button" tabindex="0"><span class="fn">' + (i === 0 ? '主线路' : '备用 ' + i) + '</span><span class="fu">' + esc(fmtHost(u)) + '</span><span class="fg">下载 ›</span></div>';
+      }).join('');
+      document.getElementById('dlMask').hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMirrors(){
+      var m = document.getElementById('dlMask'); if (m) m.hidden = true;
+      document.body.style.overflow = ''; dlSheetKey = null;
+    }
+    function startLineDownload(k, url){
+      var info = MIRROR_MAP[k];
+      toast('开始下载 · ' + ((info && info.title) || '文件'));
+      hitDl(k);
+      var a = document.createElement('a');
+      a.href = url;
+      if (info && !info.app){
+        a.setAttribute('download', info.save || '');
+      }
+      if (info && info.type) a.setAttribute('type', info.type);
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+    }
+    (function(){
+      var m = document.getElementById('dlMask');
+      if (!m) return;
+      m.addEventListener('click', function(e){
+        if (e.target === m){ closeMirrors(); return; }
+        var ln = e.target.closest ? e.target.closest('.fline[data-lu]') : null;
+        if (ln){
+          var k = dlSheetKey, u = ln.getAttribute('data-lu');
+          closeMirrors();
+          if (k && u) startLineDownload(k, u);
+        }
+      });
+      var c = document.getElementById('dlSheetClose');
+      if (c) c.addEventListener('click', closeMirrors);
+    })();
     function fmtNum(n){ return Number(n).toLocaleString('en-US'); }
     function newBadge(it){
       var t = Number(it && it.createdAt);
@@ -584,9 +750,10 @@
       list.innerHTML = arr.map(function(r, i){
         var z = r.z || (r.name || '?').trim().charAt(0);
         var k = itemKey(r);
+        registerMirrors(r, k, false);
         return '<a class="item" style="animation-delay:' + (i < 6 ? (0.04 + i * 0.04) : 0.28) + 's" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + ' data-dl="1" data-key="' + esc(k) + '">' +
-          tile(z, r.tone || 'teal', z) +
-          '<span class="txt"><span class="t">' + esc(r.name) + newBadge(r) + '</span><span class="s">' + esc(r.desc || '') + '</span><span class="dln" data-dln="' + esc(k) + '">已下载 …</span></span>' +
+          tile(z, r.tone || 'teal', z, r.iconImg) +
+          '<span class="txt"><span class="t">' + esc(r.name) + newBadge(r) + '</span><span class="s">' + esc(r.desc || '') + '</span>' + mirPill(r, k) + '<span class="dln" data-dln="' + esc(k) + '">已下载 …</span></span>' +
           '<span class="dlbtn">' + DOWN_SVG + '</span></a>';
       }).join('');
       ensureDlCounts();
@@ -620,16 +787,14 @@
     document.addEventListener('click', function(e){
       var g = e.target && e.target.closest ? e.target.closest('[data-go]') : null;
       if (g){ e.preventDefault(); show(g.getAttribute('data-go') === 'res' ? 'res' : 'home', true); return; }
+      var mir = e.target && e.target.closest ? e.target.closest('.mir[data-mir]') : null;
+      if (mir){ e.preventDefault(); e.stopPropagation(); openMirrors(mir.getAttribute('data-mir')); return; }
       var dl = e.target && e.target.closest ? e.target.closest('a[data-dl]') : null;
       if (dl){
         var tEl = dl.querySelector('.t');
         var raw = tEl ? tEl.cloneNode(true) : null; if (raw){ var bd = raw.querySelector('.newbadge'); if (bd) bd.remove(); }
         toast('开始下载 · ' + (raw ? raw.textContent : '文件'));
-        var k = dl.getAttribute('data-key');
-        if (k){
-          if (typeof dlCounts[k] === 'number'){ dlCounts[k]++; paintDlCounts(); }
-          try{ fetch('https://abacus.jasoncameron.dev/hit/' + COUNT_NS + '/' + k, {keepalive:true, cache:'no-store'}).catch(function(){}); }catch(err){}
-        }
+        hitDl(dl.getAttribute('data-key'));
       }
     });
     var chipsBox = document.getElementById('resCats');
@@ -641,6 +806,13 @@
     });
     var rsi = document.getElementById('resSearch');
     if (rsi) rsi.addEventListener('input', renderRes);
+    document.addEventListener('keydown', function(e){
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var mir = e.target && e.target.closest ? e.target.closest('.mir[data-mir]') : null;
+      if (mir){ e.preventDefault(); openMirrors(mir.getAttribute('data-mir')); return; }
+      var ln = e.target && e.target.closest ? e.target.closest('.fline[data-lu]') : null;
+      if (ln){ e.preventDefault(); var k = dlSheetKey, u = ln.getAttribute('data-lu'); closeMirrors(); if (k && u) startLineDownload(k, u); }
+    });
     window.addEventListener('hashchange', function(){
       show(location.hash === '#resources' ? 'res' : 'home', false);
     });
