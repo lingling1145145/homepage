@@ -1,6 +1,13 @@
 {
-  "checkedAt": "2026-12-16T20:43:50+00:00",
+  "checkedAt": "2026-12-16T20:54:31+00:00",
   "total": 3,
-  "ok": 3,
-  "bad": []
+  "ok": 2,
+  "bad": [
+    {
+      "name": "酷安",
+      "url": "https://www.coolapk.com/u/41876216",
+      "status": 567,
+      "error": ""
+    }
+  ]
 }
