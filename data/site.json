@@ -6,18 +6,18 @@
   },
   "links": [
     {
-      "title": "QQ 群号",
-      "sub": "528806268 · 点击加群",
-      "href": "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=528806268&card_type=group&source=free_quda",
-      "icon": "group",
-      "tone": "orange"
-    },
-    {
       "title": "我的 QQ 号",
       "sub": "2094247752 · 点击添加",
       "href": "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=2094247752&card_type=person&source=free_quda",
       "icon": "qq",
       "tone": "blue"
+    },
+    {
+      "title": "QQ 群号",
+      "sub": "528806268 · 点击加群",
+      "href": "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=528806268&card_type=group&source=free_quda",
+      "icon": "group",
+      "tone": "orange"
     },
     {
       "title": "酷安",
