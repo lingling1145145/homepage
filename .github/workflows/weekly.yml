@@ -1,0 +1,33 @@
+name: Weekly Report
+on:
+  schedule:
+    - cron: '30 1 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build weekly report
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.MAIL_USERNAME }}
+          SMTP_PASS: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python3 scripts/weekly_report.py
+      - name: Build SEO files
+        run: python3 scripts/build_seo.py
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weekly.json sitemap.xml robots.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update weekly report and SEO files"
+          git pull --rebase origin main || true
+          git push
