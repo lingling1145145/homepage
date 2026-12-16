@@ -45,5 +45,15 @@
       "type": "application/vnd.android.package-archive"
     }
   ],
-  "resources": []
+  "resources": [
+    {
+      "name": "测试资源",
+      "desc": "端到端测试 · 自动删除",
+      "z": "测",
+      "tone": "teal",
+      "save": "zerotest.txt",
+      "type": "application/vnd.android.package-archive",
+      "file": "downloads/mxqe2b54-zerotest.txt"
+    }
+  ]
 }
