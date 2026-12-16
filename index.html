@@ -35,6 +35,7 @@
     --shadow:0 1px 2px rgba(20,24,30,.04), 0 6px 18px rgba(20,24,30,.04);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   body{
     margin:0;color:var(--ink);
@@ -178,6 +179,28 @@
   }
   .ebtn:active{transform:scale(.95);background:#d9f0de}
 
+  /* 资源搜索 */
+  .search{
+    display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;margin-bottom:12px;
+    background:var(--card);border-radius:16px;box-shadow:var(--shadow);
+  }
+  .search svg{width:18px;height:18px;color:var(--ink3);flex:none}
+  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:14.5px;color:var(--ink)}
+  .search input::placeholder{color:var(--ink3)}
+  .nomatch{padding:28px 16px;text-align:center;font-size:13.5px;color:var(--ink2);background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow)}
+
+  /* 轻提示 Toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;
+    transform:translate(-50%,10px);opacity:0;pointer-events:none;
+    max-width:82vw;padding:9px 16px;border-radius:999px;text-align:center;
+    font-size:13px;line-height:1.45;color:#fff;background:rgba(21,23,26,.86);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    box-shadow:0 8px 24px rgba(20,24,30,.22);
+    transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
   /* 页脚 */
   .foot{margin-top:30px;text-align:center;color:#9aa0a8;font-size:12px;line-height:1.8}
 
@@ -228,13 +251,13 @@
 
   <div class="sec" id="download"><span class="st">应用下载</span><span class="sr">点击直接下载 APK</span></div>
   <section class="list" id="appList">
-    <a class="item" href="https://aka.doubaocdn.com/s/VwgMANa3n7" type="application/vnd.android.package-archive">
+    <a class="item" href="https://aka.doubaocdn.com/s/VwgMANa3n7" type="application/vnd.android.package-archive" data-dl="1">
       <span class="tile teal"><span class="zi">骁</span></span>
       <span class="txt"><span class="t">一键解锁 · 骁龙版</span><span class="s">v3.13 · 72.3 MB</span></span>
       <span class="dlbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></span>
     </a>
 
-    <a class="item" href="https://aka.doubaocdn.com/s/i53K88mv0z" type="application/vnd.android.package-archive">
+    <a class="item" href="https://aka.doubaocdn.com/s/i53K88mv0z" type="application/vnd.android.package-archive" data-dl="1">
       <span class="tile green"><span class="zi">玑</span></span>
       <span class="txt"><span class="t">一键解锁 · 天玑版</span><span class="s">v1.27 · 60.4 MB</span></span>
       <span class="dlbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></span>
@@ -258,7 +281,12 @@
   </header>
 
   <div class="sec"><span class="st">全部资源</span><span class="sr" id="resCount">点击卡片直接下载</span></div>
+  <label class="search" id="resSearchWrap" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+    <input id="resSearch" type="search" placeholder="搜索资源名称或说明" autocomplete="off" enterkeyhint="search" aria-label="搜索资源">
+  </label>
   <section class="list" id="resList"></section>
+  <div class="nomatch" id="resNoMatch" hidden>没有找到匹配的资源，换个关键词试试</div>
 
   <div class="empty" id="resEmpty">
     <div class="ec">
@@ -282,6 +310,7 @@
   <a href="#home" class="on" data-page="home" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M9.8 20v-5.4h4.4V20"/></svg><span>首页</span></a>
   <a href="#resources" data-page="res" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg><span>资源</span></a>
 </nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
   /* 站点数据来自 data/site.json（由 /admin.html 后台写入）；下面的静态内容是没有 JS 或读取失败时的兜底 */
@@ -320,28 +349,50 @@
       }
       if (SITE.apps){
         document.getElementById('appList').innerHTML = SITE.apps.map(function(it){
-          return '<a class="item" href="' + esc(it.href) + '"' + (it.type ? ' type="' + esc(it.type) + '"' : '') + '>' +
+          return '<a class="item" href="' + esc(it.href) + '"' + (it.type ? ' type="' + esc(it.type) + '"' : '') + ' data-dl="1">' +
             tile(it.icon, it.tone, it.title) +
             '<span class="txt"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(it.sub) + '</span></span>' +
             '<span class="dlbtn">' + DOWN_SVG + '</span></a>';
         }).join('');
       }
+      renderRes();
+    }
+
+    var toastTimer = null;
+    function toast(msg){
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+    }
+
+    function renderRes(){
       var list = document.getElementById('resList'), empty = document.getElementById('resEmpty');
-      var rcEl = document.getElementById('resCount');
-      var rs = SITE.resources || [];
+      var rcEl = document.getElementById('resCount'), sw = document.getElementById('resSearchWrap'), inp = document.getElementById('resSearch'), nomatch = document.getElementById('resNoMatch');
+      var rs = (SITE && SITE.resources) || [];
       if (rcEl) rcEl.textContent = rs.length ? ('共 ' + rs.length + ' 项 · 点击直接下载') : '点击卡片直接下载';
+      if (sw) sw.hidden = !rs.length;
       if (!rs.length){
-        list.hidden = true; list.innerHTML = ''; empty.hidden = false;
-      } else {
-        empty.hidden = true; list.hidden = false;
-        list.innerHTML = rs.map(function(r){
-          var z = r.z || (r.name || '?').trim().charAt(0);
-          return '<a class="item" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + '>' +
-            tile(z, r.tone || 'teal', z) +
-            '<span class="txt"><span class="t">' + esc(r.name) + '</span><span class="s">' + esc(r.desc || '') + '</span></span>' +
-            '<span class="dlbtn">' + DOWN_SVG + '</span></a>';
-        }).join('');
+        list.hidden = true; list.innerHTML = ''; empty.hidden = false; if (nomatch) nomatch.hidden = true;
+        return;
       }
+      empty.hidden = true;
+      var q = (inp && inp.value || '').trim().toLowerCase();
+      var arr = q ? rs.filter(function(r){ return ((r.name || '') + ' ' + (r.desc || '')).toLowerCase().indexOf(q) !== -1; }) : rs;
+      if (!arr.length){
+        list.hidden = true; list.innerHTML = ''; if (nomatch) nomatch.hidden = false;
+        return;
+      }
+      if (nomatch) nomatch.hidden = true; list.hidden = false;
+      list.innerHTML = arr.map(function(r, i){
+        var z = r.z || (r.name || '?').trim().charAt(0);
+        return '<a class="item" style="animation-delay:' + (i < 6 ? (0.04 + i * 0.04) : 0.28) + 's" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + ' data-dl="1">' +
+          tile(z, r.tone || 'teal', z) +
+          '<span class="txt"><span class="t">' + esc(r.name) + '</span><span class="s">' + esc(r.desc || '') + '</span></span>' +
+          '<span class="dlbtn">' + DOWN_SVG + '</span></a>';
+      }).join('');
     }
 
     // 两页切换
@@ -371,8 +422,15 @@
     });
     document.addEventListener('click', function(e){
       var g = e.target && e.target.closest ? e.target.closest('[data-go]') : null;
-      if (g){ e.preventDefault(); show(g.getAttribute('data-go') === 'res' ? 'res' : 'home', true); }
+      if (g){ e.preventDefault(); show(g.getAttribute('data-go') === 'res' ? 'res' : 'home', true); return; }
+      var dl = e.target && e.target.closest ? e.target.closest('a[data-dl]') : null;
+      if (dl){
+        var tEl = dl.querySelector('.t');
+        toast('开始下载 · ' + (tEl ? tEl.textContent : '文件'));
+      }
     });
+    var rsi = document.getElementById('resSearch');
+    if (rsi) rsi.addEventListener('input', renderRes);
     window.addEventListener('hashchange', function(){
       show(location.hash === '#resources' ? 'res' : 'home', false);
     });
