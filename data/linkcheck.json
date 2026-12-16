@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-16T23:51:36+00:00",
+  "checkedAt": "2026-12-16T23:52:17+00:00",
   "total": 3,
-  "ok": 1,
+  "ok": 2,
   "warn": [
     {
       "name": "酷安",
@@ -10,12 +10,5 @@
       "error": "站点拦截了自动检查，请用手机点开确认"
     }
   ],
-  "bad": [
-    {
-      "name": "一键解锁 · 天玑版",
-      "url": "https://aka.doubaocdn.com/s/i53K88mv0z",
-      "status": 404,
-      "error": "<urlopen error _ssl.c:1001: The handshake operation timed out>"
-    }
-  ]
+  "bad": []
 }
