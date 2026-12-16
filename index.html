@@ -81,34 +81,6 @@
   .qq-go{font-size:12.5px;font-weight:700;color:var(--cyan);white-space:nowrap}
   .contact-tip{margin:12px 2px 0;font-size:12px;color:#6f7ca6;line-height:1.7}
 
-  /* 留言表单 */
-  .msg-card{
-    display:flex;flex-direction:column;gap:10px;padding:16px;
-    background:var(--card);border:1px solid var(--line);border-radius:20px;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  }
-  .msg-row{display:flex;gap:10px}
-  .msg-row input{flex:1;min-width:0}
-  .msg-card input,.msg-card textarea{
-    width:100%;font-family:inherit;font-size:15px;color:var(--text);
-    background:rgba(2,6,18,.5);border:1px solid rgba(255,255,255,.14);border-radius:14px;
-    padding:12px 14px;outline:none;transition:border-color .15s, box-shadow .15s;
-    -webkit-appearance:none;appearance:none;
-  }
-  .msg-card input::placeholder,.msg-card textarea::placeholder{color:#6f7ca6}
-  .msg-card input:focus,.msg-card textarea:focus{border-color:rgba(94,231,255,.6);box-shadow:0 0 0 3px rgba(94,231,255,.12)}
-  .msg-card textarea{min-height:112px;resize:vertical;line-height:1.6}
-  .msg-card .send{
-    border:none;border-radius:999px;padding:13px 24px;font-size:16px;font-weight:800;cursor:pointer;
-    color:#04101f;font-family:inherit;
-    background:linear-gradient(135deg,#5ee7ff,#8f7bff 55%,#ff7ad9);
-    box-shadow:0 10px 26px rgba(100,180,255,.32);transition:transform .08s, opacity .15s;
-  }
-  .msg-card .send:active{transform:scale(.97)}
-  .msg-card .send:disabled{opacity:.6;cursor:default}
-  .msg-state{margin:0;min-height:20px;font-size:13px;line-height:1.6}
-  .msg-state.ok{color:#6ef2a8}
-  .msg-state.err{color:#ff8fa3}
   .foot{margin-top:40px;text-align:center;font-size:12px;color:#6f7ca6}
   .foot a{color:inherit}
   .foot .dom{color:#8f9bc4}
@@ -120,7 +92,6 @@
     <a class="logo" href="/"><i></i>零零大人QWQ</a>
     <nav class="nav">
       <a href="#contact">联系我</a>
-      <a href="#message">留言</a>
     </nav>
   </header>
 
@@ -161,55 +132,11 @@
       <span class="qq-go">点击跳转 →</span>
     </a>
   </section>
-  <p class="contact-tip">点一下会自动跳转对应的 QQ / 酷安页面（QQ 卡片需已安装 QQ）；如果没反应，长按号码复制即可。</p>
+  <p class="contact-tip">点一下会自动跳转到对应的 QQ / 酷安页面（QQ 卡片需手机已安装 QQ）；如果没反应，长按号码复制即可。</p>
 
-  <div class="sec-title" id="message">给我留言</div>
-  <form id="msgForm" class="msg-card" novalidate>
-    <div class="msg-row">
-      <input name="name" type="text" placeholder="你的称呼（可不填）" autocomplete="name" maxlength="40">
-      <input name="email" type="email" placeholder="你的邮箱（可不填）" autocomplete="email" maxlength="80">
-    </div>
-    <textarea name="message" placeholder="想说的话、建议、想让我加的东西…" required maxlength="2000"></textarea>
-    <button class="send" type="submit">发送留言 ✈</button>
-    <p class="msg-state" id="msgState" aria-live="polite"></p>
-  </form>
 
   <footer class="foot">© 2026 <span class="dom">lingliong.loc.cc</span></footer>
 </div>
 
-<script>
-(function(){
-  var form=document.getElementById("msgForm"), state=document.getElementById("msgState");
-  if(!form) return;
-  form.addEventListener("submit", function(e){
-    e.preventDefault();
-    var fd=new FormData(form);
-    var message=(fd.get("message")||"").trim();
-    if(!message){ state.textContent="先写点内容再发送吧～"; state.className="msg-state err"; return; }
-    var payload={
-      _subject: "lingliong.loc.cc 新留言",
-      _template: "table",
-      _captcha: "false",
-      "称呼": (fd.get("name")||"").trim() || "匿名访客",
-      "邮箱": (fd.get("email")||"").trim() || "（未填写）",
-      "留言": message
-    };
-    var btn=form.querySelector(".send");
-    btn.disabled=true; btn.textContent="发送中…"; state.textContent=""; state.className="msg-state";
-    fetch("https://formsubmit.co/ajax/2094247752@qq.com", {
-      method:"POST",
-      headers:{ "Content-Type":"application/json", "Accept":"application/json" },
-      body: JSON.stringify(payload)
-    }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-      .then(function(x){
-        var good = x.j && (x.j.success===true || x.j.success==="true" || x.j.success==="True");
-        if(good){ state.textContent="发送成功！我会尽快看到～"; state.className="msg-state ok"; form.reset(); }
-        else { state.textContent="发送失败："+((x.j && x.j.message) || "请稍后再试"); state.className="msg-state err"; }
-      })
-      .catch(function(){ state.textContent="发送失败，网络出错或服务没激活，请稍后再试。"; state.className="msg-state err"; })
-      .finally(function(){ btn.disabled=false; btn.textContent="发送留言 ✈"; });
-  });
-})();
-</script>
 </body>
 </html>
