@@ -31,7 +31,7 @@
     -webkit-font-smoothing:antialiased;
   }
   a{color:inherit;text-decoration:none}
-  main{max-width:480px;margin:0 auto;padding:22px 18px 130px}
+  main{max-width:480px;margin:0 auto;padding:22px 18px 150px}
 
   /* 顶栏：大标题 + 圆头像（ZeroUI 主页式左上大标题） */
   .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 20px}
@@ -113,18 +113,37 @@
     box-shadow:0 10px 30px rgba(20,30,50,.14), 0 1px 3px rgba(20,30,50,.06), inset 0 1px 0 rgba(255,255,255,.9);
   }
   .dock a{
-    width:74px;height:46px;border-radius:999px;
-    display:flex;align-items:center;justify-content:center;
-    color:#7d838c;transition:background .2s ease, color .2s ease, transform .18s cubic-bezier(.2,.8,.2,1);
+    flex:none;white-space:nowrap;
+    height:46px;padding:0 22px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:14px;font-weight:600;letter-spacing:.3px;
+    color:#7d838c;transition:background .22s ease, color .22s ease, transform .18s cubic-bezier(.2,.8,.2,1);
   }
-  .dock a svg{width:23px;height:23px;display:block}
-  .dock a:active{transform:scale(.92)}
+  .dock a svg{width:21px;height:21px;display:block}
+  .dock a:active{transform:scale(.93)}
   .dock a.on{background:#e7e9ec;color:#15171a}
+
+  /* 两页切换：轻推 + 淡入 */
+  .page{animation:none}
+  .page.enter{animation:pageIn .34s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .page[hidden]{display:none}
+
+  /* 资源页空状态 */
+  .empty{
+    background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);
+    padding:40px 24px 38px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  }
+  .empty .ec{width:76px;height:76px;border-radius:50%;background:var(--green-soft);color:#1fa64a;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .empty .ec svg{width:36px;height:36px}
+  .empty .et{font-size:17.5px;font-weight:700;color:var(--ink)}
+  .empty .es{margin-top:6px;font-size:13px;color:var(--ink2);line-height:1.6;max-width:230px}
 </style>
 </head>
 <body>
 
 <main>
+<section class="page" id="page-home">
   <header class="head" id="home">
     <div>
       <h1>零零大人QWQ</h1>
@@ -180,34 +199,97 @@
     <div>© 2026 零零大人QWQ</div>
     <div>lingliong.loc.cc · 由 GitHub Pages 托管</div>
   </footer>
+</section>
+
+<section class="page" id="page-res" hidden>
+  <header class="head">
+    <div>
+      <h1>分享的资源</h1>
+      <p class="sub">我分享的资源 · 点击即可下载</p>
+    </div>
+    <img class="avatar" src="/avatar.jpg" alt="零零大人QWQ">
+  </header>
+
+  <div class="sec"><span class="st">全部资源</span><span class="sr">点击卡片直接下载</span></div>
+  <section class="list" id="resList"></section>
+
+  <div class="empty" id="resEmpty">
+    <div class="ec">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
+    </div>
+    <div class="et">还没有分享的资源</div>
+    <div class="es">整理好后会放在这里，点一下就能直接下载，敬请期待</div>
+  </div>
+
+  <p class="note">这里会陆续上传我整理的资源，点击条目即可保存到手机。</p>
+
+  <footer style="margin-top:30px;text-align:center;color:#9aa0a8;font-size:12px;line-height:1.8">
+    <div>© 2026 零零大人QWQ</div>
+    <div>lingliong.loc.cc · 由 GitHub Pages 托管</div>
+  </footer>
+</section>
 </main>
 
-<nav class="dock" aria-label="页面导航">
-  <a href="#home" class="on" aria-label="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></a>
-  <a href="#contact" aria-label="联系我"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5c0 4.1-3.6 7.3-8 7.3-1.1 0-2.2-.2-3.2-.6L4 19.5l1.4-3.8C4.5 14.6 4 13.1 4 11.5c0-4.1 3.6-7.3 8-7.3s8 3.2 8 7.3Z"/></svg></a>
-  <a href="#download" aria-label="应用下载"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>
+<nav class="dock" aria-label="页面切换" role="tablist">
+  <a href="#home" class="on" data-page="home" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M9.8 20v-5.4h4.4V20"/></svg><span>首页</span></a>
+  <a href="#resources" data-page="res" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg><span>资源</span></a>
 </nav>
 
 <script>
-  // 底栏高亮跟随点击与滚动
+  /* ===== 分享的资源 =====
+     以后上传了文件，只要在下面数组里加一行即可自动出现在「资源」页：
+     { name:"显示名称", desc:"版本 · 大小等说明", file:"downloads/文件名", save:"下载后的文件名", type:"APK", tone:"teal", z:"骁" }
+     tone 可选：teal / green / blue / orange / violet */
+  var RESOURCES = [
+  ];
+
   (function(){
-    var links = Array.prototype.slice.call(document.querySelectorAll('.dock a'));
-    var ids = ['home','contact','download'];
-    function setActive(id){
-      links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + id); });
+    // 渲染资源列表
+    var list = document.getElementById('resList');
+    var empty = document.getElementById('resEmpty');
+    function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    if (RESOURCES.length === 0){
+      list.hidden = true;
+    } else {
+      empty.hidden = true;
+      var dl = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>';
+      list.innerHTML = RESOURCES.map(function(r){
+        var z = r.z || (r.name || '?').trim().charAt(0);
+        return '<a class="item" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + '>' +
+          '<span class="tile ' + esc(r.tone || 'teal') + '"><span class="zi">' + esc(z) + '</span></span>' +
+          '<span class="txt"><span class="t">' + esc(r.name) + '</span><span class="s">' + esc(r.desc || '') + '</span></span>' +
+          '<span class="dlbtn">' + dl + '</span></a>';
+      }).join('');
     }
-    links.forEach(function(a){ a.addEventListener('click', function(){ setActive(a.getAttribute('href').slice(1)); }); });
-    var mq = window.matchMedia('(min-width: 520px)');
-    function onScroll(){
-      if(mq.matches) return; // 桌面宽屏三块并列可视，不做滚动切换
-      var y = window.scrollY + window.innerHeight * 0.45, cur = 'home';
-      ids.forEach(function(id){
-        var el = document.getElementById(id);
-        if(el && el.getBoundingClientRect().top + window.scrollY <= y) cur = id;
+
+    // 两页切换
+    var pages = {home: document.getElementById('page-home'), res: document.getElementById('page-res')};
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.dock a'));
+    var cur = null;
+    function show(key, push){
+      if(!pages[key]) key = 'home';
+      if(cur === key) return;
+      cur = key;
+      Object.keys(pages).forEach(function(k){
+        var el = pages[k];
+        if(k === key){ el.hidden = false; el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
+        else { el.hidden = true; el.classList.remove('enter'); }
       });
-      setActive(cur);
+      tabs.forEach(function(t){
+        var on = t.getAttribute('data-page') === key;
+        t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      window.scrollTo(0, 0);
+      if(push) history.replaceState(null, '', key === 'res' ? '#resources' : '#home');
+      document.title = key === 'res' ? '分享的资源 · 零零大人QWQ' : '零零大人QWQ';
     }
-    window.addEventListener('scroll', onScroll, {passive:true});
+    tabs.forEach(function(t){
+      t.addEventListener('click', function(e){ e.preventDefault(); show(t.getAttribute('data-page'), true); });
+    });
+    window.addEventListener('hashchange', function(){
+      show(location.hash === '#resources' ? 'res' : 'home', false);
+    });
+    show(location.hash === '#resources' ? 'res' : 'home', false);
   })();
 </script>
 
