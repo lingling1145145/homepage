@@ -244,7 +244,8 @@
 
   // ---------- GitHub API ----------
   function gh(method, path, body){
-    var url = 'https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/' + path;
+    path = String(path || '').replace(/^\/+|\/+$/g, '');
+    var url = 'https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + (path ? '/' + path : '');
     return fetch(url, {
       method: method,
       headers: {'Authorization':'Bearer ' + CFG.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'},
