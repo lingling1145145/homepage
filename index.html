@@ -262,6 +262,9 @@
         var n = document.getElementById('siteName'), sb = document.getElementById('siteSub');
         if (n && SITE.profile.name) n.textContent = SITE.profile.name;
         if (sb && SITE.profile.sub) sb.textContent = SITE.profile.sub;
+        if (SITE.profile.avatarV){
+          Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = '/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV); });
+        }
       }
       if (SITE.links){
         document.getElementById('linkList').innerHTML = SITE.links.map(function(it){

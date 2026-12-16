@@ -117,7 +117,7 @@
       <p class="desc">后台会直接修改仓库里的 <b>data/site.json</b> 和 <b>downloads/</b> 文件，保存后 GitHub Pages 约 30～60 秒自动更新到网站。只需要填一次，之后会记住在本机。</p>
       <div class="field"><label>仓库</label><input class="inp" id="inRepo" placeholder="用户名/仓库名" value="lingling1145145/homepage" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <div class="field"><label>分支</label><input class="inp" id="inBranch" value="main" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label>访问令牌 Token<span class="tip">只保存在这台手机上</span></label><textarea class="inp" id="inToken" placeholder="粘贴 GitHub Fine-grained Personal Access Token（github_pat_…）" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div>
+      <div class="field"><label>访问令牌 Token<span class="tip">只保存在这台手机上</span></label><input class="inp" type="password" id="inToken" placeholder="粘贴 GitHub Token（github_pat_…）" autocapitalize="off" autocomplete="off" spellcheck="false"><label style="display:flex;align-items:center;gap:6px;margin:8px 4px 0;font-weight:500;color:#6a7078;font-size:12.5px"><input type="checkbox" id="tokEye" style="width:16px;height:16px;accent-color:#2ec45a">显示令牌</label></div>
       <button class="btn block" id="loginBtn">连接仓库</button>
       <div class="steps">
         <b>怎么拿 Token（约 1 分钟）：</b>
@@ -137,7 +137,7 @@
   <section id="panel" hidden>
     <div class="bar">
       <span class="who"><span class="dot"></span><span id="whoTxt">已连接</span></span>
-      <span class="ops"><a class="go" id="visitBtn" href="http://lingliong.loc.cc" target="_blank" rel="noopener">看网站</a><button id="logoutBtn">退出</button></span>
+      <span class="ops"><a class="go" id="visitBtn" href="http://lingliong.loc.cc" target="_blank" rel="noopener">看网站</a><button id="reloadBtn">刷新</button><button id="logoutBtn">退出</button></span>
     </div>
 
     <nav class="tabs" id="tabs">
@@ -167,6 +167,15 @@
     </div>
 
     <div id="view-site" hidden>
+      <div class="card">
+        <h2>站点头像</h2>
+        <p class="desc">上传一张新图片会替换网站上的圆形头像（首页、资源页和后台都会更新）。建议正方形图片，≤ 5MB。</p>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+          <img id="avatarPrev" src="/avatar.jpg" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(20,24,30,.12);flex:none">
+          <div style="flex:1;min-width:0"><input type="file" id="avatarFile" accept="image/*" style="width:100%;font-size:13px"></div>
+        </div>
+        <button class="btn block" id="saveAvatar">上传并更换头像</button>
+      </div>
       <div class="card">
         <h2>站点信息</h2>
         <p class="desc">修改首页大标题和标题下面的小字。</p>
@@ -294,13 +303,57 @@
       throw e;
     });
   }
+  function uploadFileXHR(path, file, b64, msg){
+    return new Promise(function(res, rej){
+      var xhr = new XMLHttpRequest();
+      path = String(path || '').replace(/^\/+|\/+$/g, '');
+      xhr.open('PUT', 'https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + encPath(path));
+      xhr.setRequestHeader('Authorization', 'Bearer ' + CFG.token);
+      xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+      xhr.upload.onprogress = function(e){
+        if(e.lengthComputable){
+          var p = Math.round(e.loaded / e.total * 100);
+          toast('<span class="spin"></span>正在上传 ' + esc(file.name) + ' ' + p + '%', true);
+        }
+      };
+      xhr.onload = function(){
+        if(xhr.status >= 200 && xhr.status < 300){ try{ res(JSON.parse(xhr.responseText)); }catch(e){ res({}); } return; }
+        var m = xhr.responseText; try{ m = JSON.parse(m).message; }catch(e){}
+        if(xhr.status === 401) m = 'Token 无效或已过期（401）';
+        if(xhr.status === 409 || /sha/i.test(m||'')) m = '文件冲突，请刷新页面后重试';
+        rej(new Error(m || ('HTTP ' + xhr.status)));
+      };
+      xhr.onerror = function(){ rej(new Error('网络错误，上传失败')); };
+      xhr.send(JSON.stringify({message: msg, content: b64, branch: CFG.branch}));
+    });
+  }
   function uploadFile(file){
     if(file.size > 90 * 1024 * 1024) return Promise.reject(new Error('文件超过 90MB，GitHub 接口传不了，请改用外链地址'));
     if(file.size > 45 * 1024 * 1024 && !confirm('文件 ' + fmtSize(file.size) + ' 较大，上传可能要等 1～3 分钟，继续吗？')) return Promise.reject(new Error('已取消上传'));
     var path = 'downloads/' + Date.now().toString(36) + '-' + safeName(file.name);
     return fileToB64(file).then(function(b64){
-      return gh('PUT', 'contents/' + encPath(path), {message: 'Upload ' + file.name, content: b64, branch: CFG.branch});
+      return uploadFileXHR(path, file, b64, 'Upload ' + file.name);
     }).then(function(){ return path; });
+  }
+  function uploadAvatar(file){
+    if(!/^image\//.test(file.type)) return Promise.reject(new Error('请选择图片文件'));
+    if(file.size > 5 * 1024 * 1024) return Promise.reject(new Error('图片超过 5MB，请压缩后再上传'));
+    return gh('GET', 'contents/avatar.jpg?ref=' + encodeURIComponent(CFG.branch) + '&t=' + Date.now()).then(function(r){ return r.sha; }).catch(function(){ return null; }).then(function(sha){
+      return fileToB64(file).then(function(b64){
+        var body = {message:'Update avatar', content:b64, branch:CFG.branch};
+        if(sha) body.sha = sha;
+        return new Promise(function(res, rej){
+          var xhr = new XMLHttpRequest();
+          xhr.open('PUT', 'https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/avatar.jpg');
+          xhr.setRequestHeader('Authorization', 'Bearer ' + CFG.token);
+          xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+          xhr.upload.onprogress = function(e){ if(e.lengthComputable){ toast('<span class="spin"></span>正在上传头像 ' + Math.round(e.loaded/e.total*100) + '%', true); } };
+          xhr.onload = function(){ if(xhr.status>=200 && xhr.status<300){ try{res(JSON.parse(xhr.responseText));}catch(e){res({});} } else { var m=xhr.responseText; try{m=JSON.parse(m).message;}catch(e){} rej(new Error(m||('HTTP '+xhr.status))); } };
+          xhr.onerror = function(){ rej(new Error('网络错误，上传失败')); };
+          xhr.send(JSON.stringify(body));
+        });
+      });
+    });
   }
 
   // ---------- 视图 ----------
@@ -312,6 +365,7 @@
     $('whoTxt').textContent = CFG.owner + '/' + CFG.repo;
     $('pfName').value = SITE.profile.name || '';
     $('pfSub').value = SITE.profile.sub || '';
+    $('avatarPrev').src = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
     renderAll();
   }
   function toneTile(icon, tone, fallback){
@@ -387,31 +441,38 @@
 
   function openEditor(key, idx){
     var isNew = idx == null;
+    var curIdx = idx;
     var d = isNew ? {} : SITE[key][idx];
+    var orderBtns = isNew ? '' : '<div class="row-btn" style="margin-bottom:12px"><button class="btn ghost small" id="moveUp">↑ 上移</button><button class="btn ghost small" id="moveDown">↓ 下移</button></div>';
+    var curFile = '';
+    if(!isNew && key === 'resources' && d.file) curFile = '<p class="hint" style="margin:-4px 4px 12px;word-break:break-all">当前文件：' + esc(d.file) + '</p>';
+    if(!isNew && key === 'apps' && d.href) curFile = '<p class="hint" style="margin:-4px 4px 12px;word-break:break-all">当前地址：' + esc(d.href) + '</p>';
     var html = '', btns = '<div class="row-btn"><button class="btn ghost" id="cancelBtn">取消</button><button class="btn" id="saveBtn">保存</button></div>';
     if(key === 'resources'){
-      html = '<div class="card">' +
+      html = orderBtns + '<div class="card">' +
         field('名称 *', 'fName', d.name, '例如：K90Max 工具箱') +
         field('说明', 'fDesc', d.desc, '例如：v1.2 · 18 MB · 安卓通用') +
         field('图标字', 'fIcon', d.z, '留空自动用名称第一个字', '显示在左侧方块里，建议 1 个字') +
         toneField('fTone', d.tone) +
+        curFile +
         fileBlock('fFile') +
         field('文件地址', 'fHref', /^https?:|^downloads\//.test(d.file||'') ? d.file : '', 'downloads/xxx.apk 或 https://…') +
         field('下载后的文件名', 'fSave', d.save, '例如：一键解锁-骁龙版.apk', '选填') +
         field('文件类型', 'fType', d.type || 'application/vnd.android.package-archive', 'APK 默认不用改') +
         '</div>' + btns;
     } else if(key === 'apps'){
-      html = '<div class="card">' +
+      html = orderBtns + '<div class="card">' +
         field('标题 *', 'fTitle', d.title, '例如：一键解锁 · 骁龙版') +
         field('说明', 'fSub', d.sub, '例如：v3.13 · 72.3 MB') +
         field('图标字', 'fIcon', d.icon, '例如：骁', '') +
         toneField('fTone', d.tone) +
+        curFile +
         fileBlock('fFile') +
         field('下载地址', 'fHref', d.href, 'https://… 或 downloads/xxx.apk', '上传了文件可以不填') +
         field('文件类型', 'fType', d.type || 'application/vnd.android.package-archive') +
         '</div>' + btns;
     } else if(key === 'links'){
-      html = '<div class="card">' +
+      html = orderBtns + '<div class="card">' +
         field('标题 *', 'fTitle', d.title, '例如：我的 QQ 号') +
         field('副标题', 'fSub', d.sub, '例如：2094247752 · 点击添加') +
         field('跳转链接 *', 'fHref', d.href, 'mqqapi://… 或 https://…') +
@@ -422,6 +483,21 @@
     }
     openSheet(isNew ? ({resources:'新增资源', apps:'新增应用下载', links:'新增联系项'}[key]) : '编辑', html);
     $('cancelBtn').addEventListener('click', closeSheet);
+    function bindMove(){
+      if(isNew) return;
+      function mv(delta){
+        var j = curIdx + delta;
+        if(j < 0 || j >= SITE[key].length) return toast(delta < 0 ? '已经是第一个了' : '已经是最后一个了');
+        var tmp = SITE[key][curIdx]; SITE[key][curIdx] = SITE[key][j]; SITE[key][j] = tmp;
+        curIdx = j;
+        renderAll();
+        toast('<span class="spin"></span>正在保存顺序…', true);
+        saveSite('Reorder ' + key).catch(function(err){ hideToast(); alert(err.message); });
+      }
+      $('moveUp').addEventListener('click', function(){ mv(-1); });
+      $('moveDown').addEventListener('click', function(){ mv(1); });
+    }
+    bindMove();
 
     $('saveBtn').addEventListener('click', function(){
       var btn = this;
@@ -453,7 +529,7 @@
         toast('<span class="spin"></span>正在保存…', true);
       }
       p.then(function(){
-        if(isNew) SITE[key].push(item); else SITE[key][idx] = item;
+        if(isNew) SITE[key].push(item); else SITE[key][curIdx] = item;
         return saveSite((isNew ? 'Add ' : 'Edit ') + key);
       }).then(function(){
         closeSheet(); renderAll();
@@ -504,6 +580,27 @@
     }).catch(function(e){
       $('loginBtn').disabled = false; $('loginBtn').textContent = '连接仓库';
       alert('连接失败：' + (e.message || e));
+    });
+  });
+  $('reloadBtn').addEventListener('click', function(){
+    toast('<span class="spin"></span>正在刷新…', true);
+    loadSite().then(function(){ hideToast(); showPanel(); toast('已同步最新数据'); }).catch(function(e){ hideToast(); alert('刷新失败：' + (e.message || e)); });
+  });
+  $('tokEye').addEventListener('change', function(){ $('inToken').type = this.checked ? 'text' : 'password'; });
+  $('saveAvatar').addEventListener('click', function(){
+    var f = $('avatarFile').files[0];
+    if(!f) return alert('请先选择一张图片');
+    var btn = this; btn.disabled = true; btn.style.opacity = .7;
+    toast('<span class="spin"></span>正在上传头像…', true);
+    uploadAvatar(f).then(function(){
+      SITE.profile.avatarV = String(Date.now());
+      return saveSite('Update avatar version');
+    }).then(function(){
+      $('avatarPrev').src = '/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV);
+      $('avatarFile').value = '';
+      btn.disabled = false; btn.style.opacity = 1;
+    }).catch(function(err){
+      hideToast(); alert(err.message || String(err)); btn.disabled = false; btn.style.opacity = 1;
     });
   });
   $('logoutBtn').addEventListener('click', function(){
