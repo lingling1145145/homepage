@@ -1,0 +1,54 @@
+name: Release Upload
+run-name: Release upload ${{ inputs.upload_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      upload_id:
+        description: Upload id
+        required: true
+      filename:
+        description: Asset filename
+        required: true
+      tag:
+        description: Release tag
+        required: true
+        default: assets
+      title:
+        description: Release title
+        required: false
+        default: 资源下载
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble chunks and upload to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOAD_ID: ${{ inputs.upload_id }}
+          ASSET_NAME: ${{ inputs.filename }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          set -euo pipefail
+          DIR="chunks/$UPLOAD_ID"
+          if [ ! -d "$DIR" ]; then
+            echo "chunks dir not found: $DIR"
+            exit 1
+          fi
+          mkdir -p out
+          cat "$DIR"/part-* > "out/$ASSET_NAME"
+          ls -lh "out/$ASSET_NAME"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TITLE" --notes "大文件下载附件（由后台自动上传）" || true
+          fi
+          gh release delete-asset "$TAG" "$ASSET_NAME" -y >/dev/null 2>&1 || true
+          gh release upload "$TAG" "out/$ASSET_NAME" --clobber
+          rm -rf "out" "$DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Clean upload chunks $UPLOAD_ID" || true
+          git push || echo "chunk cleanup push skipped"
