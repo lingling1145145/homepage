@@ -46,5 +46,15 @@
       "type": "application/vnd.android.package-archive"
     }
   ],
-  "resources": []
+  "resources": [
+    {
+      "name": "测试资源2",
+      "desc": "新上传流程测试",
+      "z": "测",
+      "tone": "teal",
+      "save": "zerotest2.txt",
+      "type": "application/vnd.android.package-archive",
+      "file": "downloads/mxqepu0y-zerotest2.txt"
+    }
+  ]
 }
