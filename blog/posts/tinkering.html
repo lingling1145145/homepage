@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060a18">
+<title>折腾手记：把东西改成自己顺手的样子 · lingliong 的博客</title>
+<style>
+  :root{--bg:#060a18;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12);--text:#eaf0ff;--muted:#8f9bc4;--cyan:#5ee7ff;--violet:#9b8cff;--pink:#ff7ad9}
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:var(--text);line-height:1.8;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 620px at 8% -8%, rgba(56,96,255,.38) 0%, transparent 55%),
+      radial-gradient(820px 620px at 108% 100%, rgba(150,60,255,.34) 0%, transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  a{color:var(--cyan)}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 18px 64px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+  .logo{font-weight:800;font-size:18px;letter-spacing:.4px;text-decoration:none;display:flex;align-items:center;gap:8px;
+    background:linear-gradient(90deg,#5ee7ff,#9b8cff 58%,#ff7ad9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo i{width:10px;height:10px;border-radius:50%;flex:none;background:#34e3ff;box-shadow:0 0 14px #34e3ff}
+  .back{font-size:13px;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+  .back:hover{color:#fff}
+  article{
+    padding:24px 20px 26px;border-radius:22px;
+    background:var(--card);border:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px rgba(40,120,255,.12);
+  }
+  .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .tag{display:inline-block;font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;color:#9fe9ff;background:rgba(94,231,255,.12);border:1px solid rgba(94,231,255,.28)}
+  h1{margin:0 0 12px;font-size:26px;line-height:1.4;letter-spacing:.4px}
+  .lead{margin:0 0 20px;font-size:15px;color:#a9b4d6}
+  h2{font-size:18px;margin:30px 0 10px;padding-left:12px;border-left:3px solid var(--cyan);line-height:1.5}
+  p{margin:0 0 14px;font-size:15.5px;color:#cfd8f5}
+  ul,ol{margin:0 0 14px;padding-left:22px;color:#cfd8f5;font-size:15.5px}
+  li{margin:4px 0}
+  strong{color:#fff}
+  blockquote{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--violet);border-radius:0 12px 12px 0;background:rgba(155,140,255,.1);color:#b9c2e6;font-size:15px}
+  hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:26px 0 18px}
+  .pager{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13.5px}
+  .pager a{text-decoration:none;color:#bfe9ff;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+  .pager a:hover{background:rgba(94,231,255,.14)}
+  .pager span{color:#6f7ca6;font-size:12px;align-self:center}
+  .foot{margin-top:26px;text-align:center;font-size:12px;color:#6f7ca6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="/"><i></i>lingliong</a>
+    <a class="back" href="/blog/">← 返回博客列表</a>
+  </header>
+
+  <article>
+    <div class="meta"><span class="tag">随笔</span><time>2026-12-08</time><span>· 2 分钟读完</span></div>
+    <h1>折腾手记：把东西改成自己顺手的样子</h1>
+    <p class="lead">刷机、写脚本、改界面、给设备加个风扇……折腾这件事，说到底是把工具变成「自己的东西」。</p>
+
+    <h2>折腾图什么</h2>
+    <p>有人觉得原厂给什么就用什么挺好，可总有人忍不住多问一句：能不能更快一点、更顺手一点、别人没做过的能不能自己做一个？改完那一刻的痛快，大概就是折腾的乐趣。</p>
+
+    <h2>几条折腾前该有的习惯</h2>
+    <ul>
+      <li><strong>先备份</strong>：任何要动系统、动分区、动数据的操作之前，先确认能救回来；</li>
+      <li><strong>一次只改一样</strong>：改坏了好知道是哪一步出的问题；</li>
+      <li><strong>记日志</strong>：命令、报错、截图都留着，下次遇到同样的坑能秒查；</li>
+      <li><strong>别信「一键」</strong>：看不懂的脚本先在虚拟机里跑一遍，弄清楚它到底做了什么；</li>
+      <li><strong>留退路</strong>：保底方案想好再动手，不行就回滚。</li>
+    </ul>
+
+    <blockquote>折腾不是目的，折腾完能安安静静好好用，才是。</blockquote>
+
+    <h2>这个小站也是折腾出来的</h2>
+    <p>从免费域名、GitHub Pages 到小游戏、博客，每一步都是「试试看能不能成」。现在它能打开、能玩、能写东西了——挺好的。</p>
+
+    <hr>
+    <div class="pager">
+      <a href="/blog/posts/hello.html">← 上一篇：开站啦</a>
+      <a href="/blog/posts/snake.html">回到：霓虹贪吃蛇 →</a>
+    </div>
+  </article>
+
+  <footer class="foot">© 2026 lingliong.loc.cc · <a href="/blog/">博客首页</a></footer>
+</div>
+</body>
+</html>
