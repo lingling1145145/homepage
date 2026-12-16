@@ -682,13 +682,22 @@
     }).then(function(j){
       if(!j || !j.checkedAt) throw new Error('empty');
       var bad = j.bad || [];
-      var html = '<div class="storage" style="margin-bottom:8px">上次检查：<b>' + esc(fmtDT(j.checkedAt)) + '</b>\n共检查 <b>' + fmtNum(j.total || 0) + '</b> 条，正常 <b>' + fmtNum(j.ok || 0) + '</b> 条，异常 <b>' + fmtNum(bad.length) + '</b> 条</div>';
+      var warn = j.warn || [];
+      var html = '<div class="storage" style="margin-bottom:8px">上次检查：<b>' + esc(fmtDT(j.checkedAt)) + '</b>\n共检查 <b>' + fmtNum(j.total || 0) + '</b> 条，正常 <b>' + fmtNum(j.ok || 0) + '</b> 条，异常 <b>' + fmtNum(bad.length) + '</b> 条' + (warn.length ? '，需人工确认 <b>' + fmtNum(warn.length) + '</b> 条' : '') + '</div>';
       if(bad.length){
         html += '<ul class="badlist">' + bad.map(function(b){
           return '<li><b>' + esc(b.status || b.error || '失败') + '</b> · ' + esc(b.name || b.url || '') + '<br>' + esc(b.url || '') + (b.error ? '<em>' + esc(b.error) + '</em>' : '') + '</li>';
         }).join('') + '</ul>';
-      } else {
+      }
+      if(warn.length){
+        html += '<ul class="badlist">' + warn.map(function(b){
+          return '<li><b>' + esc(b.status || 'WARN') + '</b> · ' + esc(b.name || b.url || '') + '<br>' + esc(b.url || '') + '<em>' + esc(b.error || '站点拦截了自动检查，请用手机点开确认') + '</em></li>';
+        }).join('') + '</ul>';
+      }
+      if(!bad.length && !warn.length){
         html += '<div class="emptyline">全部链接正常 ✓</div>';
+      } else if(!bad.length){
+        html += '<div class="emptyline">未发现失效链接 ✓ 被拦截的条目建议用手机点开确认</div>';
       }
       box.innerHTML = html;
     }).catch(function(){
