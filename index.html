@@ -86,6 +86,8 @@
   .tile.blue{background:#e5efff;color:#2c74f0}
   .tile.orange{background:#ffeedf;color:#f07a1d}
   .tile.green{background:#dff5e3;color:#1fa64a}
+  .tile.violet{background:#ece6ff;color:#6a4df5}
+  .tile.pink{background:#ffe6ef;color:#e0407c}
   .tile.teal{background:#dcf5f1;color:#0fa595}
   .tile .zi{font-weight:700;font-size:18px;line-height:1}
   .txt{flex:1;min-width:0}
@@ -148,15 +150,15 @@
 <section class="page" id="page-home">
   <header class="head" id="home">
     <div>
-      <h1>零零大人QWQ</h1>
-      <p class="sub">lingliong.loc.cc · 欢迎来访</p>
+      <h1 id="siteName">零零大人QWQ</h1>
+      <p class="sub" id="siteSub">lingliong.loc.cc · 欢迎来访</p>
     </div>
     <img class="avatar" src="/avatar.jpg" alt="零零大人QWQ">
   </header>
 
 
   <div class="sec" id="contact"><span class="st">联系我</span><span class="sr">轻触即可跳转</span></div>
-  <section class="list">
+  <section class="list" id="linkList">
     <a class="item" href="mqqapi://card/show_pslcard?src_type=internal&amp;version=1&amp;uin=2094247752&amp;card_type=person&amp;source=free_quda">
       <span class="tile blue">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c-3 0-5.1 2.2-5.1 5.2 0 1.5.5 2.7 1.3 3.6-.9.7-1.7 1.9-2 3.3-.2.9.3 1.3.9 1 .7-.4 1.2-.9 1.6-1.4.8.5 1.9.9 3.3.9s2.5-.4 3.3-.9c.4.5.9 1 1.6 1.4.6.3 1.1-.1.9-1-.3-1.4-1.1-2.6-2-3.3.8-.9 1.3-2.1 1.3-3.6 0-3-2.1-5.2-5.1-5.2Z"/></svg>
@@ -182,7 +184,7 @@
   <p class="note">QQ 卡片需手机已安装 QQ 才能直接跳转；如果没反应，长按号码复制即可。</p>
 
   <div class="sec" id="download"><span class="st">应用下载</span><span class="sr">点击直接下载 APK</span></div>
-  <section class="list">
+  <section class="list" id="appList">
     <a class="item" href="https://aka.doubaocdn.com/s/VwgMANa3n7" type="application/vnd.android.package-archive">
       <span class="tile teal"><span class="zi">骁</span></span>
       <span class="txt"><span class="t">一键解锁 · 骁龙版</span><span class="s">v3.13 · 72.3 MB</span></span>
@@ -238,30 +240,59 @@
 </nav>
 
 <script>
-  /* ===== 分享的资源 =====
-     以后上传了文件，只要在下面数组里加一行即可自动出现在「资源」页：
-     { name:"显示名称", desc:"版本 · 大小等说明", file:"downloads/文件名", save:"下载后的文件名", type:"APK", tone:"teal", z:"骁" }
-     tone 可选：teal / green / blue / orange / violet */
-  var RESOURCES = [
-  ];
-
+  /* 站点数据来自 data/site.json（由 /admin.html 后台写入）；下面的静态内容是没有 JS 或读取失败时的兜底 */
   (function(){
-    // 渲染资源列表
-    var list = document.getElementById('resList');
-    var empty = document.getElementById('resEmpty');
-    function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-    if (RESOURCES.length === 0){
-      list.hidden = true;
-    } else {
-      empty.hidden = true;
-      var dl = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>';
-      list.innerHTML = RESOURCES.map(function(r){
-        var z = r.z || (r.name || '?').trim().charAt(0);
-        return '<a class="item" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + '>' +
-          '<span class="tile ' + esc(r.tone || 'teal') + '"><span class="zi">' + esc(z) + '</span></span>' +
-          '<span class="txt"><span class="t">' + esc(r.name) + '</span><span class="s">' + esc(r.desc || '') + '</span></span>' +
-          '<span class="dlbtn">' + dl + '</span></a>';
-      }).join('');
+    var SITE = null;
+    var QQ_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6c-3 0-5.1 2.2-5.1 5.2 0 1.5.5 2.7 1.3 3.6-.9.7-1.7 1.9-2 3.3-.2.9.3 1.3.9 1 .7-.4 1.2-.9 1.6-1.4.8.5 1.9.9 3.3.9s2.5-.4 3.3-.9c.4.5.9 1 1.6 1.4.6.3 1.1-.1.9-1-.3-1.4-1.1-2.6-2-3.3.8-.9 1.3-2.1 1.3-3.6 0-3-2.1-5.2-5.1-5.2Z"/></svg>';
+    var GROUP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.2 19.2c.3-3 2.6-4.9 5.8-4.9s5.5 1.9 5.8 4.9"/><circle cx="16.6" cy="9.4" r="2.4"/><path d="M16.2 14.6c2.3.2 4 1.7 4.3 4.1"/></svg>';
+    var DOWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>';
+    var CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+
+    function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function tile(icon, tone, fallback){
+      var svg = icon === 'qq' ? QQ_SVG : icon === 'group' ? GROUP_SVG : '';
+      if (svg) return '<span class="tile ' + esc(tone || 'blue') + '">' + svg + '</span>';
+      var ch = icon || fallback || '?';
+      return '<span class="tile ' + esc(tone || 'teal') + '"><span class="zi">' + esc(ch) + '</span></span>';
+    }
+
+    function render(){
+      if (!SITE) return;
+      if (SITE.profile){
+        var n = document.getElementById('siteName'), sb = document.getElementById('siteSub');
+        if (n && SITE.profile.name) n.textContent = SITE.profile.name;
+        if (sb && SITE.profile.sub) sb.textContent = SITE.profile.sub;
+      }
+      if (SITE.links){
+        document.getElementById('linkList').innerHTML = SITE.links.map(function(it){
+          return '<a class="item" href="' + esc(it.href) + '"' + (it.blank ? ' target="_blank" rel="noopener"' : '') + '>' +
+            tile(it.icon, it.tone, it.title) +
+            '<span class="txt"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(it.sub) + '</span></span>' +
+            '<span class="chev">' + CHEV_SVG + '</span></a>';
+        }).join('');
+      }
+      if (SITE.apps){
+        document.getElementById('appList').innerHTML = SITE.apps.map(function(it){
+          return '<a class="item" href="' + esc(it.href) + '"' + (it.type ? ' type="' + esc(it.type) + '"' : '') + '>' +
+            tile(it.icon, it.tone, it.title) +
+            '<span class="txt"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(it.sub) + '</span></span>' +
+            '<span class="dlbtn">' + DOWN_SVG + '</span></a>';
+        }).join('');
+      }
+      var list = document.getElementById('resList'), empty = document.getElementById('resEmpty');
+      var rs = SITE.resources || [];
+      if (!rs.length){
+        list.hidden = true; list.innerHTML = ''; empty.hidden = false;
+      } else {
+        empty.hidden = true; list.hidden = false;
+        list.innerHTML = rs.map(function(r){
+          var z = r.z || (r.name || '?').trim().charAt(0);
+          return '<a class="item" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + '>' +
+            tile(z, r.tone || 'teal', z) +
+            '<span class="txt"><span class="t">' + esc(r.name) + '</span><span class="s">' + esc(r.desc || '') + '</span></span>' +
+            '<span class="dlbtn">' + DOWN_SVG + '</span></a>';
+        }).join('');
+      }
     }
 
     // 两页切换
@@ -283,7 +314,8 @@
       });
       window.scrollTo(0, 0);
       if(push) history.replaceState(null, '', key === 'res' ? '#resources' : '#home');
-      document.title = key === 'res' ? '分享的资源 · 零零大人QWQ' : '零零大人QWQ';
+      var nm = (SITE && SITE.profile && SITE.profile.name) || '零零大人QWQ';
+      document.title = key === 'res' ? '分享的资源 · ' + nm : nm;
     }
     tabs.forEach(function(t){
       t.addEventListener('click', function(e){ e.preventDefault(); show(t.getAttribute('data-page'), true); });
@@ -292,6 +324,11 @@
       show(location.hash === '#resources' ? 'res' : 'home', false);
     });
     show(location.hash === '#resources' ? 'res' : 'home', false);
+
+    fetch('data/site.json?t=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if(j && typeof j === 'object'){ SITE = j; render(); } })
+      .catch(function(){});
   })();
 </script>
 

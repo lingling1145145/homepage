@@ -1,0 +1,49 @@
+{
+  "profile": {
+    "name": "零零大人QWQ",
+    "sub": "lingliong.loc.cc · 欢迎来访"
+  },
+  "links": [
+    {
+      "title": "我的 QQ 号",
+      "sub": "2094247752 · 点击添加",
+      "href": "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=2094247752&card_type=person&source=free_quda",
+      "icon": "qq",
+      "tone": "blue"
+    },
+    {
+      "title": "QQ 群号",
+      "sub": "528806268 · 点击加群",
+      "href": "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=528806268&card_type=group&source=free_quda",
+      "icon": "group",
+      "tone": "orange"
+    },
+    {
+      "title": "酷安",
+      "sub": "41876216 · 点击跳转",
+      "href": "https://www.coolapk.com/u/41876216",
+      "icon": "酷",
+      "tone": "green",
+      "blank": true
+    }
+  ],
+  "apps": [
+    {
+      "title": "一键解锁 · 骁龙版",
+      "sub": "v3.13 · 72.3 MB",
+      "href": "https://aka.doubaocdn.com/s/VwgMANa3n7",
+      "icon": "骁",
+      "tone": "teal",
+      "type": "application/vnd.android.package-archive"
+    },
+    {
+      "title": "一键解锁 · 天玑版",
+      "sub": "v1.27 · 60.4 MB",
+      "href": "https://aka.doubaocdn.com/s/i53K88mv0z",
+      "icon": "玑",
+      "tone": "green",
+      "type": "application/vnd.android.package-archive"
+    }
+  ],
+  "resources": []
+}

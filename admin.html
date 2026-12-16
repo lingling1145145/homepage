@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#f5f6f7">
+<meta name="robots" content="noindex,nofollow">
+<title>后台管理 · 零零大人QWQ</title>
+<link rel="icon" type="image/jpeg" href="/avatar.jpg">
+<style>
+  :root{
+    --bg:#f5f6f7; --card:#fff; --ink:#15171a; --ink2:#6a7078; --ink3:#9aa0a8;
+    --green:#2ec45a; --green-soft:#d9f3dd; --green-ink:#1d6b37; --red:#e5484d; --red-soft:#ffe5e6;
+    --line:rgba(21,23,26,.07); --r:26px;
+    --shadow:0 1px 2px rgba(20,24,30,.04), 0 6px 18px rgba(20,24,30,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 "MiSans","HyperOS Sans","PingFang SC","HarmonyOS Sans SC",-apple-system,BlinkMacSystemFont,"Noto Sans SC","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:22px 18px 70px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 18px}
+  h1{margin:0;font-size:28px;font-weight:700;letter-spacing:.3px;line-height:1.2}
+  .sub{margin:5px 0 0;font-size:13px;color:var(--ink2)}
+  .avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(20,24,30,.1)}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+  .card + .card{margin-top:14px}
+  .card h2{margin:0 0 4px;font-size:17px;font-weight:700}
+  .card p.desc{margin:0 0 14px;font-size:13px;color:var(--ink2);line-height:1.65}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;color:var(--ink2);font-weight:600;margin:0 0 6px 4px}
+  .field .tip{font-weight:400;color:var(--ink3);margin-left:6px}
+  .inp{width:100%;border:1.5px solid transparent;background:#f2f3f5;border-radius:15px;padding:12px 14px;font-size:15px;outline:none;transition:border-color .18s,background .18s}
+  .inp:focus{border-color:var(--green);background:#fff}
+  textarea.inp{min-height:84px;resize:vertical;word-break:break-all}
+  select.inp{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a7078' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:600;background:var(--green);color:#fff;box-shadow:0 6px 14px rgba(46,196,90,.28);transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s}
+  .btn:active{transform:scale(.96);filter:brightness(.96)}
+  .btn.block{width:100%}
+  .btn.ghost{background:#eceef1;color:var(--ink);box-shadow:none}
+  .btn.small{padding:8px 16px;font-size:13.5px}
+  .btn.danger{background:var(--red-soft);color:#c62828;box-shadow:none}
+  .row-btn{display:flex;gap:10px;margin-top:6px}
+  .row-btn .btn{flex:1}
+  .steps{margin:12px 0 0;padding:12px 14px;background:#f7f8f9;border-radius:16px;font-size:12.5px;color:var(--ink2);line-height:1.7}
+  .steps b{color:var(--ink)}
+  .steps a{color:#2c74f0;text-decoration:none;word-break:break-all}
+  .steps ol{margin:4px 0 0;padding-left:18px}
+
+  /* 顶部状态条 */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:12px 16px;background:#fff;border-radius:22px;box-shadow:var(--shadow);font-size:13px}
+  .bar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 0 3px rgba(46,196,90,.18)}
+  .bar .who{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .ops{display:flex;gap:8px;flex:none}
+  .bar .ops a,.bar .ops button{border:none;background:#eef0f2;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}
+  .bar .ops a.go{background:var(--green-soft);color:var(--green-ink)}
+
+  /* 分段标签 */
+  .tabs{display:flex;gap:4px;padding:5px;background:#e9ebee;border-radius:999px;margin-bottom:14px;overflow-x:auto}
+  .tabs button{flex:1;white-space:nowrap;border:none;background:transparent;border-radius:999px;padding:9px 10px;font-size:13.5px;font-weight:600;color:var(--ink2);transition:background .2s,color .2s}
+  .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(20,24,30,.08)}
+
+  /* 列表卡片 */
+  .list{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 14px;position:relative}
+  .row + .row::before{content:"";position:absolute;left:64px;right:14px;top:0;height:1px;background:var(--line)}
+  .tile{width:40px;height:40px;flex:none;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+  .tile.teal{background:#dcf5f1;color:#0fa595}.tile.green{background:#dff5e3;color:#1fa64a}.tile.blue{background:#e5efff;color:#2c74f0}
+  .tile.orange{background:#ffeedf;color:#f07a1d}.tile.violet{background:#ece6ff;color:#6a4df5}.tile.pink{background:#ffe6ef;color:#e0407c}
+  .row .info{flex:1;min-width:0}
+  .row .info .t{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .info .s{font-size:12.5px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .acts{display:flex;gap:6px;flex:none}
+  .row .acts button{border:none;background:#eef0f2;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:600}
+  .row .acts button.del{background:var(--red-soft);color:#c62828}
+  .empty{padding:30px 16px;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.7;background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+  .addbar{margin-top:12px}
+
+  /* 底部弹窗表单 */
+  .mask{position:fixed;inset:0;background:rgba(15,18,24,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .mask[hidden]{display:none}
+  .sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#f7f8f9;border-radius:28px 28px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 14px}
+  .sheet-h b{font-size:18px}
+  .sheet-h button{border:none;background:#e6e8eb;width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1}
+  .sheet .card{padding:16px}
+  .filebox{border:1.5px dashed #cfd4da;border-radius:16px;padding:12px 14px;background:#fff;font-size:13px;color:var(--ink2)}
+  .filebox input[type=file]{width:100%;font-size:13px;margin-top:6px}
+  .hint{font-size:12px;color:var(--ink3);margin:4px 4px 0;line-height:1.6}
+
+  /* 提示条 */
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:rgba(24,28,34,.92);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:99}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>后台管理</h1>
+      <p class="sub">零零大人QWQ · lingliong.loc.cc</p>
+    </div>
+    <img class="avatar" src="/avatar.jpg" alt="">
+  </header>
+
+  <!-- 登录 -->
+  <section id="loginView">
+    <div class="card">
+      <h2>连接 GitHub 仓库</h2>
+      <p class="desc">后台会直接修改仓库里的 <b>data/site.json</b> 和 <b>downloads/</b> 文件，保存后 GitHub Pages 约 30～60 秒自动更新到网站。只需要填一次，之后会记住在本机。</p>
+      <div class="field"><label>仓库</label><input class="inp" id="inRepo" placeholder="用户名/仓库名" value="lingling1145145/homepage" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label>分支</label><input class="inp" id="inBranch" value="main" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label>访问令牌 Token<span class="tip">只保存在这台手机上</span></label><textarea class="inp" id="inToken" placeholder="粘贴 GitHub Fine-grained Personal Access Token（github_pat_…）" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div>
+      <button class="btn block" id="loginBtn">连接仓库</button>
+      <div class="steps">
+        <b>怎么拿 Token（约 1 分钟）：</b>
+        <ol>
+          <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>（需先登录 GitHub）</li>
+          <li>Token name 随便填；Expiration 选有效期（如 90 days 或 No expiration）</li>
+          <li>Repository access 选 <b>Only select repositories</b> → 勾选 <b>homepage</b></li>
+          <li>Permissions → Repository permissions → <b>Contents</b> 改为 <b>Read and write</b></li>
+          <li>点 Generate token，复制生成的 <b>github_pat_…</b> 粘贴到上面</li>
+        </ol>
+        这个 Token 只有改你仓库文件的权限，别发给别人。
+      </div>
+    </div>
+  </section>
+
+  <!-- 已登录 -->
+  <section id="panel" hidden>
+    <div class="bar">
+      <span class="who"><span class="dot"></span><span id="whoTxt">已连接</span></span>
+      <span class="ops"><a class="go" id="visitBtn" href="http://lingliong.loc.cc" target="_blank" rel="noopener">看网站</a><button id="logoutBtn">退出</button></span>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="res" class="on">资源</button>
+      <button data-tab="apps">应用下载</button>
+      <button data-tab="links">联系我</button>
+      <button data-tab="site">站点</button>
+    </nav>
+
+    <div id="view-res">
+      <div class="list" id="resList"></div>
+      <div class="empty" id="resEmpty">还没有资源，点下面的按钮添加第一条吧</div>
+      <div class="addbar"><button class="btn block" id="addRes">＋ 新增资源</button></div>
+      <p class="hint">资源会出现在网站第二页「分享的资源」里，点击条目即可下载。可直接上传文件（≤ 90MB），也可以填外链地址。</p>
+    </div>
+
+    <div id="view-apps" hidden>
+      <div class="list" id="appList"></div>
+      <div class="addbar"><button class="btn block" id="addApp">＋ 新增应用下载</button></div>
+      <p class="hint">对应网站首页的「应用下载」卡片。</p>
+    </div>
+
+    <div id="view-links" hidden>
+      <div class="list" id="linkList"></div>
+      <div class="addbar"><button class="btn block" id="addLink">＋ 新增联系项</button></div>
+      <p class="hint">对应网站首页的「联系我」卡片，如 QQ、QQ 群、酷安等，点一下自动跳转。</p>
+    </div>
+
+    <div id="view-site" hidden>
+      <div class="card">
+        <h2>站点信息</h2>
+        <p class="desc">修改首页大标题和标题下面的小字。</p>
+        <div class="field"><label>站点名称</label><input class="inp" id="pfName"></div>
+        <div class="field"><label>副标题</label><input class="inp" id="pfSub"></div>
+        <button class="btn block" id="saveProfile">保存站点信息</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="mask" id="mask" hidden>
+  <div class="sheet">
+    <div class="sheet-h"><b id="sheetTitle">编辑</b><button id="sheetClose" aria-label="关闭">×</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var CFG_KEY = 'zadmin_cfg_v1';
+  var DEFAULT_SITE = {
+    profile:{name:'零零大人QWQ', sub:'lingliong.loc.cc · 欢迎来访'},
+    links:[
+      {title:'我的 QQ 号', sub:'2094247752 · 点击添加', href:'mqqapi://card/show_pslcard?src_type=internal&version=1&uin=2094247752&card_type=person&source=free_quda', icon:'qq', tone:'blue'},
+      {title:'QQ 群号', sub:'528806268 · 点击加群', href:'mqqapi://card/show_pslcard?src_type=internal&version=1&uin=528806268&card_type=group&source=free_quda', icon:'group', tone:'orange'},
+      {title:'酷安', sub:'41876216 · 点击跳转', href:'https://www.coolapk.com/u/41876216', icon:'酷', tone:'green', blank:true}
+    ],
+    apps:[], resources:[]
+  };
+  var CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''};
+  var SITE = null, SITE_SHA = null;
+  var TONES = [['teal','青色'],['green','绿色'],['blue','蓝色'],['orange','橙色'],['violet','紫色'],['pink','粉色']];
+  var $ = function(id){ return document.getElementById(id); };
+
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(msg, sticky){
+    var el = $('toast');
+    el.innerHTML = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    if(!sticky) toast._t = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+  }
+  function hideToast(){ $('toast').classList.remove('on'); }
+
+  // ---------- 编码 ----------
+  function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
+  function unb64utf8(b64){ return decodeURIComponent(escape(atob(String(b64).replace(/\s/g,'')))); }
+  function fileToB64(file){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = function(){ rej(new Error('读取文件失败')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function safeName(name){
+    var m = name.match(/\.([A-Za-z0-9]+)$/);
+    var ext = m ? m[1].toLowerCase() : '';
+    var base = (m ? name.slice(0, -m[0].length) : name).replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'file';
+    return base + (ext ? '.' + ext : '');
+  }
+  function fmtSize(n){
+    if(n >= 1048576) return (n/1048576).toFixed(1) + ' MB';
+    if(n >= 1024) return (n/1024).toFixed(0) + ' KB';
+    return n + ' B';
+  }
+  function parseRepo(str){
+    var p = String(str||'').trim().replace(/^https?:\/\/(www\.)?github\.com\//i,'').replace(/\.git$/,'').split('/').filter(Boolean);
+    return {owner:p[0]||'', repo:p[1]||''};
+  }
+
+  // ---------- GitHub API ----------
+  function gh(method, path, body){
+    var url = 'https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/' + path;
+    return fetch(url, {
+      method: method,
+      headers: {'Authorization':'Bearer ' + CFG.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'},
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){
+      if(r.status === 204) return null;
+      return r.text().then(function(t){
+        var j = null; try{ j = JSON.parse(t); }catch(e){}
+        if(!r.ok){
+          var m = (j && j.message) || ('HTTP ' + r.status);
+          if(r.status === 401) m = 'Token 无效或已过期（401）';
+          if(r.status === 403 && /rate limit/i.test(m)) m = 'GitHub 接口被限流，请稍后再试';
+          if(r.status === 404) m = '找不到文件或仓库（404），请检查仓库名和 Token 权限';
+          throw new Error(m);
+        }
+        return j;
+      });
+    });
+  }
+  function encPath(p){ return p.split('/').map(encodeURIComponent).join('/'); }
+
+  function loadSite(){
+    return gh('GET', 'contents/data/site.json?ref=' + encodeURIComponent(CFG.branch) + '&t=' + Date.now()).then(function(r){
+      SITE_SHA = r.sha;
+      SITE = JSON.parse(unb64utf8(r.content));
+      if(!SITE.profile) SITE.profile = DEFAULT_SITE.profile;
+      if(!SITE.links) SITE.links = [];
+      if(!SITE.apps) SITE.apps = [];
+      if(!SITE.resources) SITE.resources = [];
+    }).catch(function(e){
+      if(/404/.test(e.message)){
+        SITE = JSON.parse(JSON.stringify(DEFAULT_SITE)); SITE_SHA = null;
+        return saveSite('初始化站点数据');
+      }
+      throw e;
+    });
+  }
+  function saveSite(msg){
+    var body = {message: msg || 'Update site data', content: b64utf8(JSON.stringify(SITE, null, 2) + '\n'), branch: CFG.branch};
+    if(SITE_SHA) body.sha = SITE_SHA;
+    return gh('PUT', 'contents/data/site.json', body).then(function(r){
+      SITE_SHA = r.content.sha;
+      toast('已保存 ✓ 约 30～60 秒后网站生效');
+    }).catch(function(e){
+      if(/409|sha/i.test(e.message)) throw new Error('保存冲突：数据在别处被改过，请刷新页面重试');
+      throw e;
+    });
+  }
+  function uploadFile(file){
+    if(file.size > 90 * 1024 * 1024) return Promise.reject(new Error('文件超过 90MB，GitHub 接口传不了，请改用外链地址'));
+    if(file.size > 45 * 1024 * 1024 && !confirm('文件 ' + fmtSize(file.size) + ' 较大，上传可能要等 1～3 分钟，继续吗？')) return Promise.reject(new Error('已取消上传'));
+    var path = 'downloads/' + Date.now().toString(36) + '-' + safeName(file.name);
+    return fileToB64(file).then(function(b64){
+      return gh('PUT', 'contents/' + encPath(path), {message: 'Upload ' + file.name, content: b64, branch: CFG.branch});
+    }).then(function(){ return path; });
+  }
+
+  // ---------- 视图 ----------
+  function showLogin(){
+    $('loginView').hidden = false; $('panel').hidden = true;
+  }
+  function showPanel(){
+    $('loginView').hidden = true; $('panel').hidden = false;
+    $('whoTxt').textContent = CFG.owner + '/' + CFG.repo;
+    $('pfName').value = SITE.profile.name || '';
+    $('pfSub').value = SITE.profile.sub || '';
+    renderAll();
+  }
+  function toneTile(icon, tone, fallback){
+    var ch = icon === 'qq' ? 'Q' : icon === 'group' ? '群' : (icon || fallback || '?');
+    return '<span class="tile ' + esc(tone || 'teal') + '">' + esc(ch) + '</span>';
+  }
+  function renderAll(){
+    // 资源
+    var rs = SITE.resources || [];
+    $('resEmpty').hidden = rs.length > 0;
+    $('resList').hidden = rs.length === 0;
+    $('resList').innerHTML = rs.map(function(r, i){
+      return '<div class="row">' + toneTile(r.z || (r.name||'?').charAt(0), r.tone) +
+        '<div class="info"><div class="t">' + esc(r.name) + '</div><div class="s">' + esc(r.desc || '—') + '</div></div>' +
+        '<div class="acts"><button data-act="edit" data-i="' + i + '">编辑</button><button class="del" data-act="del" data-i="' + i + '">删除</button></div></div>';
+    }).join('');
+    // 应用
+    var ap = SITE.apps || [];
+    $('appList').innerHTML = ap.length ? ap.map(function(a, i){
+      return '<div class="row">' + toneTile(a.icon, a.tone, a.title) +
+        '<div class="info"><div class="t">' + esc(a.title) + '</div><div class="s">' + esc(a.sub || '') + '</div></div>' +
+        '<div class="acts"><button data-act="edit" data-i="' + i + '">编辑</button><button class="del" data-act="del" data-i="' + i + '">删除</button></div></div>';
+    }).join('') : '<div class="empty">还没有应用下载项</div>';
+    // 联系
+    var lk = SITE.links || [];
+    $('linkList').innerHTML = lk.length ? lk.map(function(l, i){
+      return '<div class="row">' + toneTile(l.icon, l.tone, l.title) +
+        '<div class="info"><div class="t">' + esc(l.title) + '</div><div class="s">' + esc(l.sub || '') + '</div></div>' +
+        '<div class="acts"><button data-act="edit" data-i="' + i + '">编辑</button><button class="del" data-act="del" data-i="' + i + '">删除</button></div></div>';
+    }).join('') : '<div class="empty">还没有联系项</div>';
+  }
+
+  // 列表点击（编辑/删除）
+  function bindList(listId, key, label){
+    $(listId).addEventListener('click', function(e){
+      var b = e.target.closest('button[data-act]'); if(!b) return;
+      var i = +b.getAttribute('data-i');
+      if(b.getAttribute('data-act') === 'edit') openEditor(key, i);
+      else {
+        if(!confirm('确定删除「' + (SITE[key][i].name || SITE[key][i].title) + '」吗？')) return;
+        SITE[key].splice(i, 1); renderAll();
+        toast('<span class="spin"></span>正在保存…', true);
+        saveSite('Delete ' + label).catch(function(err){ hideToast(); alert(err.message); });
+      }
+    });
+  }
+  bindList('resList', 'resources', 'resource');
+  bindList('appList', 'apps', 'app');
+  bindList('linkList', 'links', 'link');
+
+  // ---------- 弹窗表单 ----------
+  function field(label, id, val, ph, tip){
+    return '<div class="field"><label>' + label + (tip ? '<span class="tip">' + tip + '</span>' : '') + '</label><input class="inp" id="' + id + '" value="' + esc(val||'') + '" placeholder="' + esc(ph||'') + '" autocapitalize="off" autocomplete="off" spellcheck="false"></div>';
+  }
+  function toneField(id, val){
+    return '<div class="field"><label>图标颜色</label><select class="inp" id="' + id + '">' + TONES.map(function(t){ return '<option value="' + t[0] + '"' + (t[0]===(val||'teal')?' selected':'') + '>' + t[1] + '</option>'; }).join('') + '</select></div>';
+  }
+  function fileBlock(id){
+    return '<div class="field"><label>上传文件<span class="tip">选填，≤ 90MB，选了就优先用这个文件</span></label><div class="filebox"><input type="file" id="' + id + '"></div></div>';
+  }
+  function openSheet(title, html){
+    $('sheetTitle').textContent = title;
+    $('sheetBody').innerHTML = html;
+    $('mask').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSheet(){
+    $('mask').hidden = true; $('sheetBody').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  $('sheetClose').addEventListener('click', closeSheet);
+  $('mask').addEventListener('click', function(e){ if(e.target === $('mask') && !$('saveBtn')) closeSheet(); });
+
+  function openEditor(key, idx){
+    var isNew = idx == null;
+    var d = isNew ? {} : SITE[key][idx];
+    var html = '', btns = '<div class="row-btn"><button class="btn ghost" id="cancelBtn">取消</button><button class="btn" id="saveBtn">保存</button></div>';
+    if(key === 'resources'){
+      html = '<div class="card">' +
+        field('名称 *', 'fName', d.name, '例如：K90Max 工具箱') +
+        field('说明', 'fDesc', d.desc, '例如：v1.2 · 18 MB · 安卓通用') +
+        field('图标字', 'fIcon', d.z, '留空自动用名称第一个字', '显示在左侧方块里，建议 1 个字') +
+        toneField('fTone', d.tone) +
+        fileBlock('fFile') +
+        field('文件地址', 'fHref', /^https?:|^downloads\//.test(d.file||'') ? d.file : '', 'downloads/xxx.apk 或 https://…') +
+        field('下载后的文件名', 'fSave', d.save, '例如：一键解锁-骁龙版.apk', '选填') +
+        field('文件类型', 'fType', d.type || 'application/vnd.android.package-archive', 'APK 默认不用改') +
+        '</div>' + btns;
+    } else if(key === 'apps'){
+      html = '<div class="card">' +
+        field('标题 *', 'fTitle', d.title, '例如：一键解锁 · 骁龙版') +
+        field('说明', 'fSub', d.sub, '例如：v3.13 · 72.3 MB') +
+        field('图标字', 'fIcon', d.icon, '例如：骁', '') +
+        toneField('fTone', d.tone) +
+        fileBlock('fFile') +
+        field('下载地址', 'fHref', d.href, 'https://… 或 downloads/xxx.apk', '上传了文件可以不填') +
+        field('文件类型', 'fType', d.type || 'application/vnd.android.package-archive') +
+        '</div>' + btns;
+    } else if(key === 'links'){
+      html = '<div class="card">' +
+        field('标题 *', 'fTitle', d.title, '例如：我的 QQ 号') +
+        field('副标题', 'fSub', d.sub, '例如：2094247752 · 点击添加') +
+        field('跳转链接 *', 'fHref', d.href, 'mqqapi://… 或 https://…') +
+        field('图标', 'fIcon', d.icon, 'qq / group，或任意一个字（如：酷）', 'qq=企鹅图标，group=群组图标') +
+        toneField('fTone', d.tone) +
+        '<div class="field"><label>打开方式</label><select class="inp" id="fBlank"><option value="">当前页面打开（QQ 跳转选这个）</option><option value="1"' + (d.blank?' selected':'') + '>新窗口打开（网页链接选这个）</option></select></div>' +
+        '</div>' + btns;
+    }
+    openSheet(isNew ? ({resources:'新增资源', apps:'新增应用下载', links:'新增联系项'}[key]) : '编辑', html);
+    $('cancelBtn').addEventListener('click', closeSheet);
+
+    $('saveBtn').addEventListener('click', function(){
+      var btn = this;
+      function val(id){ var el = $(id); return el ? el.value.trim() : ''; }
+      var item = {};
+      if(key === 'resources'){
+        if(!val('fName')) return alert('请填写名称');
+        item = {name: val('fName'), desc: val('fDesc'), z: val('fIcon') || val('fName').charAt(0), tone: val('fTone'), save: val('fSave'), type: val('fType') || 'application/vnd.android.package-archive', file: val('fHref')};
+        if(!$('fFile').files[0] && !item.file) return alert('请上传一个文件，或填写文件地址');
+      } else if(key === 'apps'){
+        if(!val('fTitle')) return alert('请填写标题');
+        item = {title: val('fTitle'), sub: val('fSub'), icon: val('fIcon') || val('fTitle').charAt(0), tone: val('fTone'), href: val('fHref'), type: val('fType') || 'application/vnd.android.package-archive'};
+        if(!$('fFile').files[0] && !item.href) return alert('请上传文件，或填写下载地址');
+      } else if(key === 'links'){
+        if(!val('fTitle') || !val('fHref')) return alert('请填写标题和跳转链接');
+        item = {title: val('fTitle'), sub: val('fSub'), href: val('fHref'), icon: val('fIcon') || val('fTitle').charAt(0), tone: val('fTone')};
+        if(val('fBlank')) item.blank = true;
+      }
+      btn.disabled = true; btn.style.opacity = .7;
+      var fileEl = $('fFile'), file = fileEl && fileEl.files ? fileEl.files[0] : null;
+      var p = Promise.resolve();
+      if(file){
+        toast('<span class="spin"></span>正在上传 ' + esc(file.name) + '（' + fmtSize(file.size) + '）…', true);
+        p = uploadFile(file).then(function(path){
+          if(key === 'resources'){ item.file = path; if(!item.save) item.save = file.name; if(!item.desc) item.desc = fmtSize(file.size); }
+          else { item.href = path; if(!item.sub) item.sub = fmtSize(file.size); }
+        });
+      } else {
+        toast('<span class="spin"></span>正在保存…', true);
+      }
+      p.then(function(){
+        if(isNew) SITE[key].push(item); else SITE[key][idx] = item;
+        return saveSite((isNew ? 'Add ' : 'Edit ') + key);
+      }).then(function(){
+        closeSheet(); renderAll();
+        if(key === 'site'){ $('pfName').value = SITE.profile.name; $('pfSub').value = SITE.profile.sub; }
+      }).catch(function(err){
+        hideToast(); alert(err.message || String(err));
+        btn.disabled = false; btn.style.opacity = 1;
+      });
+    });
+  }
+
+  $('addRes').addEventListener('click', function(){ openEditor('resources', null); });
+  $('addApp').addEventListener('click', function(){ openEditor('apps', null); });
+  $('addLink').addEventListener('click', function(){ openEditor('links', null); });
+
+  // ---------- Tabs ----------
+  $('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]'); if(!b) return;
+    var t = b.getAttribute('data-tab');
+    Array.prototype.forEach.call($('tabs').children, function(x){ x.classList.toggle('on', x === b); });
+    ['res','apps','links','site'].forEach(function(k){ $('view-' + k).hidden = (k !== t); });
+  });
+
+  // 站点信息保存
+  $('saveProfile').addEventListener('click', function(){
+    var n = $('pfName').value.trim(), sb = $('pfSub').value.trim();
+    if(!n) return alert('站点名称不能为空');
+    SITE.profile = {name:n, sub:sb};
+    toast('<span class="spin"></span>正在保存…', true);
+    saveSite('Update profile').catch(function(err){ hideToast(); alert(err.message); });
+  });
+
+  // ---------- 登录 / 退出 ----------
+  $('loginBtn').addEventListener('click', function(){
+    var r = parseRepo($('inRepo').value), branch = $('inBranch').value.trim() || 'main', token = $('inToken').value.trim();
+    if(!r.owner || !r.repo) return alert('请填写仓库，如 用户名/homepage');
+    if(!token) return alert('请填写 GitHub Token');
+    $('loginBtn').disabled = true; $('loginBtn').textContent = '连接中…';
+    CFG = {owner:r.owner, repo:r.repo, branch:branch, token:token};
+    gh('GET', '').then(function(repo){
+      if(repo.permissions && repo.permissions.push === false) throw new Error('这个 Token 对该仓库没有写入权限，请按说明把 Contents 设为 Read and write');
+      return loadSite();
+    }).then(function(){
+      localStorage.setItem(CFG_KEY, JSON.stringify(CFG));
+      $('loginBtn').disabled = false; $('loginBtn').textContent = '连接仓库';
+      $('inToken').value = '';
+      showPanel();
+    }).catch(function(e){
+      $('loginBtn').disabled = false; $('loginBtn').textContent = '连接仓库';
+      alert('连接失败：' + (e.message || e));
+    });
+  });
+  $('logoutBtn').addEventListener('click', function(){
+    if(!confirm('退出后需要重新填 Token，确定吗？')) return;
+    localStorage.removeItem(CFG_KEY); CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''}; SITE = null;
+    showLogin();
+  });
+
+  // ---------- 启动：有保存过的配置就自动连接 ----------
+  try{
+    var saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+    if(saved && saved.token){
+      CFG = saved;
+      $('inRepo').value = CFG.owner + '/' + CFG.repo;
+      $('inBranch').value = CFG.branch || 'main';
+      gh('GET', '').then(loadSite).then(showPanel).catch(function(e){
+        showLogin();
+        toast('自动连接失败：' + (e.message || e));
+      });
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
