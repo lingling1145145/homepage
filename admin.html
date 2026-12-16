@@ -100,6 +100,10 @@
   .split{display:flex;gap:10px}
   .split .field{flex:1;min-width:0}
   .avatar-pick{flex:1;min-width:0}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+  .statbox{background:#f2f4f6;border-radius:18px;padding:13px 14px}
+  .statbox span{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px}
+  .statbox b{display:block;font-size:24px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.2px}
 
   /* 提示条 */
   .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:rgba(24,28,34,.92);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:99}
@@ -180,6 +184,15 @@
 
     <div id="view-site" hidden>
       <div class="card">
+        <h2>访问统计</h2>
+        <p class="desc">网站页脚显示的访客计数（每打开一次网站记 1 次，今日按北京时间统计）。</p>
+        <div class="statgrid">
+          <div class="statbox"><span>总访问次数</span><b id="statTotal">…</b></div>
+          <div class="statbox"><span>今日访问量</span><b id="statToday">…</b></div>
+        </div>
+        <button class="btn ghost block small" id="statRefresh" style="margin-top:10px">刷新统计</button>
+      </div>
+      <div class="card">
         <h2>站点头像</h2>
         <p class="desc">上传一张新图片会替换网站上的圆形头像（首页、资源页和后台都会更新）。建议正方形图片，≤ 5MB。</p>
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
@@ -235,6 +248,44 @@
     return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
   function markSync(){ lastSync = Date.now(); var el = $('syncTxt'); if(el) el.textContent = '已同步 ' + fmtClock(new Date(lastSync)); }
+
+  // ---------- 访问统计（与前台页脚同一计数器） ----------
+  var STAT_NS = 'lingliong-loc-cc';
+  function statTodayKey(){
+    try{
+      var parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+      var y = '', m = '', d = '';
+      parts.forEach(function(p){ if(p.type==='year') y=p.value; else if(p.type==='month') m=p.value; else if(p.type==='day') d=p.value; });
+      if(y && m && d) return 'd-' + y + m + d;
+    }catch(e){}
+    var sh = new Date(Date.now() + 8*3600*1000);
+    function p2(n){ return n < 10 ? '0'+n : ''+n; }
+    return 'd-' + sh.getUTCFullYear() + p2(sh.getUTCMonth()+1) + p2(sh.getUTCDate());
+  }
+  function statGet(key){
+    return fetch('https://abacus.jasoncameron.dev/get/' + STAT_NS + '/' + key, {cache:'no-store'}).then(function(r){
+      if(r.status === 404) return 0;
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if(typeof j === 'number') return j;
+      if(j && typeof j.value === 'number') return j.value;
+      throw new Error('bad data');
+    });
+  }
+  function loadStats(){
+    $('statTotal').textContent = '…'; $('statToday').textContent = '…';
+    $('statRefresh').disabled = true; $('statRefresh').style.opacity = .6;
+    Promise.all([statGet('visits'), statGet(statTodayKey())]).then(function(a){
+      $('statTotal').textContent = Number(a[0]).toLocaleString('en-US');
+      $('statToday').textContent = Number(a[1]).toLocaleString('en-US');
+    }).catch(function(){
+      $('statTotal').textContent = '获取失败'; $('statToday').textContent = '获取失败';
+      toast('访问统计获取失败，请检查网络后重试');
+    }).then(function(){
+      $('statRefresh').disabled = false; $('statRefresh').style.opacity = 1;
+    });
+  }
   var TONES = [['teal','青色'],['green','绿色'],['blue','蓝色'],['orange','橙色'],['violet','紫色'],['pink','粉色']];
   var $ = function(id){ return document.getElementById(id); };
 
@@ -394,6 +445,7 @@
     $('pfSub').value = SITE.profile.sub || '';
     $('avatarPrev').src = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
     renderAll();
+    loadStats();
   }
   function toneTile(icon, tone, fallback){
     var ch = icon === 'qq' ? 'Q' : icon === 'group' ? '群' : (icon || fallback || '?');
@@ -609,7 +661,9 @@
     var t = b.getAttribute('data-tab');
     Array.prototype.forEach.call($('tabs').children, function(x){ x.classList.toggle('on', x === b); });
     ['res','apps','links','site'].forEach(function(k){ $('view-' + k).hidden = (k !== t); });
+    if(t === 'site') loadStats();
   });
+  $('statRefresh').addEventListener('click', loadStats);
 
   // 站点信息保存
   $('saveProfile').addEventListener('click', function(){
