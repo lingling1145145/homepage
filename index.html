@@ -39,7 +39,7 @@
   .head .sub{margin:6px 0 0;font-size:13px;color:var(--ink2);letter-spacing:.2px}
   .avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;display:block;flex:none;background:#e9ebee;box-shadow:0 0 0 3px #fff, 0 6px 16px rgba(20,24,30,.10)}
 
-  /* 便当格：绿色强调卡 + 右侧两张小卡 */
+  /* （便当格已按需求移除） */
   .bento{display:grid;grid-template-columns:1.06fr .94fr;gap:12px}
   .card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden;position:relative}
   .hero-card{
@@ -133,26 +133,6 @@
     <img class="avatar" src="/avatar.jpg" alt="零零大人QWQ">
   </header>
 
-  <section class="bento" aria-label="概览">
-    <div class="card hero-card">
-      <div class="t">在线</div>
-      <div class="s">随时欢迎来找我玩</div>
-      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="c" cx="60" cy="60" r="46"/>
-        <path class="k" d="M38 61.5 L54 77 L84 46"/>
-      </svg>
-    </div>
-
-    <a class="card mini" href="https://www.coolapk.com/u/41876216" target="_blank" rel="noopener">
-      <span class="k">酷安</span>
-      <span class="v">41876216</span>
-    </a>
-
-    <a class="card mini" href="#download">
-      <span class="k">应用下载</span>
-      <span class="v em">2 个安装包</span>
-    </a>
-  </section>
 
   <div class="sec" id="contact"><span class="st">联系我</span><span class="sr">轻触即可跳转</span></div>
   <section class="list">
@@ -169,6 +149,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.2 19.2c.3-3 2.6-4.9 5.8-4.9s5.5 1.9 5.8 4.9"/><circle cx="16.6" cy="9.4" r="2.4"/><path d="M16.2 14.6c2.3.2 4 1.7 4.3 4.1"/></svg>
       </span>
       <span class="txt"><span class="t">QQ 群号</span><span class="s">528806268 · 点击加群</span></span>
+      <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+    </a>
+
+    <a class="item" href="https://www.coolapk.com/u/41876216" target="_blank" rel="noopener">
+      <span class="tile green"><span class="zi">酷</span></span>
+      <span class="txt"><span class="t">酷安</span><span class="s">41876216 · 点击跳转</span></span>
       <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </a>
   </section>
