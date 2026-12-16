@@ -2,563 +2,159 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#060a18">
-<title>霓虹贪吃蛇 · lingliong.loc.cc</title>
-<meta name="description" content="霓虹贪吃蛇 - 手机滑动即可玩的小游戏">
+<title>lingliong 的博客</title>
+<meta name="description" content="lingliong 的随笔、折腾记录和小站更新">
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%}
+  :root{
+    --bg:#060a18; --card:rgba(255,255,255,.05); --line:rgba(255,255,255,.12);
+    --text:#eaf0ff; --muted:#8f9bc4; --cyan:#5ee7ff; --violet:#9b8cff; --pink:#ff7ad9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{
-    background:
-      radial-gradient(900px 620px at 8% -8%, rgba(56,96,255,.42) 0%, transparent 55%),
-      radial-gradient(820px 620px at 108% 108%, rgba(150,60,255,.38) 0%, transparent 55%),
-      #060a18;
-    color:#eaf0ff;
+    margin:0;min-height:100vh;color:var(--text);line-height:1.8;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
-    overflow:hidden;
-    user-select:none;-webkit-user-select:none;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 620px at 8% -8%, rgba(56,96,255,.38) 0%, transparent 55%),
+      radial-gradient(820px 620px at 108% 100%, rgba(150,60,255,.34) 0%, transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
   }
-  .app{
-    height:100dvh;height:100vh;
-    max-width:560px;margin:0 auto;
-    display:flex;flex-direction:column;
-    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    gap:10px;
-  }
-  /* 顶部栏 */
-  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
-  .brand{font-weight:800;font-size:17px;letter-spacing:.4px;display:flex;align-items:center;gap:8px;
+  a{color:var(--cyan)}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 18px 64px}
+  /* 顶栏 */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px}
+  .logo{
+    font-weight:800;font-size:18px;letter-spacing:.4px;text-decoration:none;display:flex;align-items:center;gap:8px;
     background:linear-gradient(90deg,#5ee7ff,#9b8cff 58%,#ff7ad9);
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  .brand i{width:10px;height:10px;border-radius:50%;flex:none;background:#34e3ff;box-shadow:0 0 14px #34e3ff}
-  .scores{display:flex;gap:8px}
-  .score-card{
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .logo i{width:10px;height:10px;border-radius:50%;flex:none;background:#34e3ff;box-shadow:0 0 14px #34e3ff}
+  .nav{display:flex;gap:8px}
+  .nav a{
+    text-decoration:none;color:var(--muted);font-size:13px;padding:6px 12px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);transition:all .15s;
+  }
+  .nav a:hover,.nav a:active{color:#eafcff;border-color:rgba(94,231,255,.35);background:rgba(94,231,255,.12)}
+  /* 头部 */
+  .hero{
+    display:flex;gap:16px;align-items:center;padding:20px 18px;margin-bottom:16px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:22px;
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border-radius:14px;padding:5px 12px;min-width:62px;text-align:center;
+    box-shadow:0 18px 50px rgba(40,120,255,.12);
   }
-  .score-card .label{display:block;font-size:10px;letter-spacing:1px;color:#8f9bc4}
-  .score-card .val{display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
-  /* 棋盘区域 */
-  .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-  .board{
-    position:relative;border-radius:22px;overflow:hidden;
-    border:1px solid rgba(255,255,255,.13);
-    box-shadow:0 18px 55px rgba(40,120,255,.20), inset 0 0 0 1px rgba(255,255,255,.04);
+  .avatar{
+    width:58px;height:58px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:20px;color:#051226;
+    background:linear-gradient(135deg,#5ee7ff,#8f7bff);
+    box-shadow:0 0 26px rgba(94,231,255,.55), inset 0 -6px 14px rgba(0,0,0,.18);
   }
-  canvas{display:block;touch-action:none}
-  #pauseBtn{
-    position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:13px;
-    border:1px solid rgba(255,255,255,.18);background:rgba(10,16,40,.55);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    color:#cfe6ff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  .hero h1{margin:0 0 2px;font-size:22px;letter-spacing:.5px}
+  .hero p{margin:0;font-size:13px;color:var(--muted)}
+  /* 联系我 */
+  .sec-title{font-size:14px;font-weight:700;color:#b9c6ee;letter-spacing:1px;margin:22px 2px 10px;display:flex;align-items:center;gap:8px}
+  .sec-title::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#5ee7ff,#9b8cff)}
+  .contacts{display:flex;flex-direction:column;gap:12px}
+  .qq{
+    display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+    padding:14px 16px;border-radius:20px;
+    background:var(--card);border:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:transform .12s, border-color .15s, box-shadow .15s;
   }
-  /* 覆盖层 */
-  .overlay{
-    position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:22px;gap:10px;
-    background:rgba(6,10,24,.80);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  .qq:hover{transform:translateY(-2px);border-color:rgba(94,231,255,.5);box-shadow:0 16px 40px rgba(40,120,255,.2)}
+  .qq:active{transform:scale(.985)}
+  .qq-icon{
+    width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;background:linear-gradient(135deg,rgba(94,231,255,.22),rgba(155,140,255,.22));
+    border:1px solid rgba(255,255,255,.14);
   }
-  .overlay.show{display:flex}
-  .ov-icon{font-size:40px;line-height:1;filter:drop-shadow(0 0 18px rgba(94,231,255,.6))}
-  .ov-title{font-size:26px;font-weight:900;letter-spacing:1px;
-    background:linear-gradient(90deg,#5ee7ff,#9b8cff 55%,#ff7ad9);
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  .ov-sub{margin:0;font-size:13px;line-height:1.75;color:#a7b3d9}
-  .ov-sub b{color:#5ee7ff}
-  .ov-hint{margin:0;font-size:12px;color:#8f9bc4}
-  .ov-hint b{color:#ffd166}
-  .ov-score{font-size:46px;font-weight:900;line-height:1;color:#eafcff;text-shadow:0 0 26px rgba(94,231,255,.75);font-variant-numeric:tabular-nums}
-  .ov-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  .btn{
-    border:none;border-radius:999px;padding:13px 34px;font-size:16px;font-weight:800;
-    cursor:pointer;font-family:inherit;transition:transform .08s;
+  .qq-info{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+  .qq-label{font-size:12px;color:var(--muted)}
+  .qq-num{font-size:19px;font-weight:800;letter-spacing:.6px;font-variant-numeric:tabular-nums;color:#eafcff}
+  .qq-go{font-size:12.5px;font-weight:700;color:var(--cyan);white-space:nowrap}
+  .contact-tip{margin:10px 2px 0;font-size:12px;color:#6f7ca6;line-height:1.7}
+  /* 文章列表 */
+  .list{display:flex;flex-direction:column;gap:14px}
+  .post{
+    display:block;text-decoration:none;color:inherit;padding:18px 18px 16px;
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:transform .15s, border-color .15s, box-shadow .15s;
   }
-  .btn:active{transform:scale(.96)}
-  .btn.primary{
-    color:#04101f;
-    background:linear-gradient(135deg,#5ee7ff,#8f7bff 55%,#ff7ad9);
-    box-shadow:0 10px 30px rgba(100,180,255,.38);
+  .post:hover{transform:translateY(-2px);border-color:rgba(94,231,255,.45);box-shadow:0 16px 40px rgba(40,120,255,.18)}
+  .post .meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .tag{
+    display:inline-block;font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;
+    color:#9fe9ff;background:rgba(94,231,255,.12);border:1px solid rgba(94,231,255,.28);
   }
-  .btn.ghost{background:rgba(255,255,255,.08);color:#dbe6ff;border:1px solid rgba(255,255,255,.18);padding:13px 26px}
-  .btn.small{padding:10px 22px;font-size:14px}
-  /* 方向键区 */
-  .controls{flex:none;display:flex;align-items:center;justify-content:center;gap:20px}
-  .dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px}
-  .key{
-    border-radius:18px;border:1px solid rgba(255,255,255,.14);
-    background:rgba(255,255,255,.06);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    color:#bfe9ff;font-size:17px;display:flex;align-items:center;justify-content:center;
-    cursor:pointer;touch-action:manipulation;padding:0;
-    box-shadow:0 6px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
-    transition:transform .06s, background .1s;
-  }
-  .key:active,.key.on{background:rgba(94,231,255,.26);color:#ffffff;transform:scale(.94)}
-  .key.up{grid-column:2;grid-row:1}
-  .key.left{grid-column:1;grid-row:2}
-  .key.right{grid-column:3;grid-row:2}
-  .key.down{grid-column:2;grid-row:3}
-  .side{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-  .tip{font-size:12px;line-height:1.8;color:#7785b3;max-width:120px}
-  .tip b{color:#9fb6ff;font-weight:600}
-  .bloglink{
-    display:inline-block;padding:8px 14px;border-radius:999px;white-space:nowrap;
-    border:1px solid rgba(94,231,255,.32);background:rgba(94,231,255,.10);
-    color:#bfe9ff;text-decoration:none;font-size:12.5px;font-weight:600;
-  }
-  .bloglink:active{background:rgba(94,231,255,.24)}
-  @media (max-height:640px){
-    .dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:5px}
-    .key{border-radius:15px;font-size:15px}
-    .tip{display:none}
-  }
+  .post h2{margin:0 0 8px;font-size:18px;line-height:1.45;letter-spacing:.3px}
+  .post p{margin:0 0 10px;font-size:13.5px;color:#a9b4d6;line-height:1.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .more{font-size:13px;color:var(--cyan);font-weight:600}
+  .foot{margin-top:34px;text-align:center;font-size:12px;color:#6f7ca6}
+  .foot a{color:inherit}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="wrap">
   <header class="top">
-    <div class="brand"><i></i>霓虹贪吃蛇</div>
-    <div class="scores">
-      <div class="score-card"><span class="label">得分</span><span class="val" id="score">0</span></div>
-      <div class="score-card"><span class="label">最高</span><span class="val" id="best">0</span></div>
-    </div>
+    <a class="logo" href="/"><i></i>lingliong</a>
+    <nav class="nav">
+      <a href="#contact">联系我</a>
+      <a href="#posts">文章</a>
+    </nav>
   </header>
 
-  <main class="stage">
-    <div class="board" id="board">
-      <canvas id="game"></canvas>
-      <button id="pauseBtn" aria-label="暂停">⏸</button>
-      <div class="overlay" id="overlay"></div>
+  <section class="hero">
+    <div class="avatar">LL</div>
+    <div>
+      <h1>lingliong 的博客</h1>
+      <p>随笔、折腾笔记，以及这个小站的更新记录</p>
     </div>
-  </main>
+  </section>
 
-  <footer class="controls">
-    <div class="dpad">
-      <button class="key up"    data-dir="up"    aria-label="上">▲</button>
-      <button class="key left"  data-dir="left"  aria-label="左">◀</button>
-      <button class="key right" data-dir="right" aria-label="右">▶</button>
-      <button class="key down"  data-dir="down"  aria-label="下">▼</button>
-    </div>
-    <div class="side">
-      <div class="tip">在棋盘上<b>滑动</b>也能转向<br>电脑上可用方向键 / WASD</div>
-      <a class="bloglink" href="/blog/">📝 我的博客 →</a>
-    </div>
-  </footer>
+  <div class="sec-title" id="contact">联系我</div>
+  <section class="contacts">
+    <a class="qq" href="mqqapi://card/show_pslcard?src_type=internal&amp;version=1&amp;uin=2094247752&amp;card_type=person&amp;source=free_quda">
+      <span class="qq-icon">💬</span>
+      <span class="qq-info">
+        <span class="qq-label">我的 QQ 号</span>
+        <span class="qq-num">2094247752</span>
+      </span>
+      <span class="qq-go">点击添加 →</span>
+    </a>
+    <a class="qq" href="mqqapi://card/show_pslcard?src_type=internal&amp;version=1&amp;uin=528806268&amp;card_type=group&amp;source=free_quda">
+      <span class="qq-icon">👥</span>
+      <span class="qq-info">
+        <span class="qq-label">QQ 群号</span>
+        <span class="qq-num">528806268</span>
+      </span>
+      <span class="qq-go">点击加群 →</span>
+    </a>
+  </section>
+  <p class="contact-tip">点一下会自动打开 QQ 的添加页面（需已安装 QQ）；如果没反应，长按号码复制即可。</p>
+
+  <div class="sec-title" id="posts">文章</div>
+  <section class="list">
+    <a class="post" href="/posts/hello.html">
+      <div class="meta"><span class="tag">站点</span><time>2026-12-16</time></div>
+      <h2>开站啦：lingliong.loc.cc 上线记</h2>
+      <p>这个站终于从「想法」变成了能打开的页面。记一下它是怎么搭起来的：域名、GitHub Pages、CNAME 解析，还有一路踩过的几个小坑。</p>
+      <span class="more">阅读全文 →</span>
+    </a>
+
+    <a class="post" href="/posts/tinkering.html">
+      <div class="meta"><span class="tag">随笔</span><time>2026-12-08</time></div>
+      <h2>折腾手记：把东西改成自己顺手的样子</h2>
+      <p>刷机、写脚本、改界面……折腾这件事到底图什么？顺手记几条折腾前该有的习惯，以及为什么我总觉得「先备份」比什么都重要。</p>
+      <span class="more">阅读全文 →</span>
+    </a>
+  </section>
+
+  <footer class="foot">© 2026 lingliong.loc.cc · 由 GitHub Pages 托管</footer>
 </div>
-
-<script>
-(function(){
-  "use strict";
-  var COLS = 20, ROWS = 20;
-  var canvas = document.getElementById("game");
-  var ctx = canvas.getContext("2d");
-  var board = document.getElementById("board");
-  var stage = document.querySelector(".stage");
-  var overlay = document.getElementById("overlay");
-  var scoreEl = document.getElementById("score");
-  var bestEl = document.getElementById("best");
-  var pauseBtn = document.getElementById("pauseBtn");
-
-  var size = 320, dpr = 1, cellPx = 16;
-
-  var snake = [], dir = {x:1, y:0}, queue = [];
-  var food = {x:0, y:0};
-  var score = 0, foods = 0;
-  var best = 0;
-  try { best = parseInt(localStorage.getItem("neon-snake-best") || "0", 10) || 0; } catch(e){ best = 0; }
-  bestEl.textContent = String(best);
-
-  var running = false, paused = false, over = false;
-  var stepMs = 180, acc = 0, lastT = 0;
-  var particles = [];
-  var foodT = 0, flash = 0;
-  var audioCtx = null;
-
-  /* ---------- 自适应尺寸 ---------- */
-  function fit(){
-    var w = stage.clientWidth || 300, h = stage.clientHeight || 300;
-    size = Math.max(220, Math.floor(Math.min(w, h)));
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    board.style.width = size + "px";
-    board.style.height = size + "px";
-    canvas.style.width = size + "px";
-    canvas.style.height = size + "px";
-    canvas.width = Math.floor(size * dpr);
-    canvas.height = Math.floor(size * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cellPx = size / COLS;
-    draw();
-  }
-  window.addEventListener("resize", fit);
-  window.addEventListener("orientationchange", function(){ setTimeout(fit, 120); });
-
-  /* ---------- 工具 ---------- */
-  function roundRect(x, y, w, h, r){
-    r = Math.min(r, w/2, h/2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-  function mixColor(c1, c2, t){
-    t = Math.max(0, Math.min(1, t));
-    var r = Math.round(c1[0] + (c2[0]-c1[0])*t);
-    var g = Math.round(c1[1] + (c2[1]-c1[1])*t);
-    var b = Math.round(c1[2] + (c2[2]-c1[2])*t);
-    return "rgb(" + r + "," + g + "," + b + ")";
-  }
-  function beep(freq, dur, type){
-    try{
-      if(!audioCtx) return;
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type || "sine";
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
-    }catch(e){}
-  }
-  function initAudio(){
-    try{
-      if(!audioCtx){
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if(AC) audioCtx = new AC();
-      }
-      if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    }catch(e){}
-  }
-
-  /* ---------- 游戏逻辑 ---------- */
-  function reset(){
-    snake = [{x:9, y:10}, {x:8, y:10}, {x:7, y:10}];
-    dir = {x:1, y:0}; queue = [];
-    score = 0; foods = 0; stepMs = 180; acc = 0;
-    particles = []; flash = 0;
-    scoreEl.textContent = "0";
-    placeFood();
-    running = true; paused = false; over = false;
-  }
-
-  function placeFood(){
-    var occupied = {};
-    for(var i=0;i<snake.length;i++) occupied[snake[i].x + "," + snake[i].y] = true;
-    var free = [];
-    for(var y=0;y<ROWS;y++) for(var x=0;x<COLS;x++){
-      if(!occupied[x + "," + y]) free.push({x:x, y:y});
-    }
-    if(!free.length){ food = {x:-1, y:-1}; return; }
-    food = free[Math.floor(Math.random() * free.length)];
-  }
-
-  function step(){
-    if(queue.length){
-      var nd = queue.shift();
-      if(!(nd.x === -dir.x && nd.y === -dir.y) && !(nd.x === dir.x && nd.y === dir.y)) dir = nd;
-    }
-    var head = snake[0];
-    var nx = head.x + dir.x, ny = head.y + dir.y;
-    if(nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS){ gameOver(); return; }
-    var grow = (food.x >= 0 && nx === food.x && ny === food.y);
-    var limit = grow ? snake.length : snake.length - 1;
-    for(var i=0;i<limit;i++){
-      if(snake[i].x === nx && snake[i].y === ny){ gameOver(); return; }
-    }
-    snake.unshift({x:nx, y:ny});
-    if(grow){
-      score += 10; foods++;
-      scoreEl.textContent = String(score);
-      stepMs = Math.max(70, 180 - Math.floor(foods * 5));
-      burst(food.x, food.y);
-      flash = 1;
-      placeFood();
-      beep(620 + Math.min(foods, 20) * 14, 0.07, "triangle");
-    } else {
-      snake.pop();
-    }
-  }
-
-  function gameOver(){
-    running = false; over = true;
-    if(score > best){
-      best = score;
-      bestEl.textContent = String(best);
-      try { localStorage.setItem("neon-snake-best", String(best)); } catch(e){}
-    }
-    beep(160, 0.25, "sawtooth");
-    showOverlay("over");
-  }
-
-  function turn(nx, ny){
-    if(!running || paused) return;
-    var last = queue.length ? queue[queue.length - 1] : dir;
-    if(nx === -last.x && ny === -last.y) return;
-    if(nx === last.x && ny === last.y) return;
-    if(queue.length < 2) queue.push({x:nx, y:ny});
-  }
-
-  function burst(gx, gy){
-    if(gx < 0) return;
-    var cx = (gx + 0.5) * cellPx, cy = (gy + 0.5) * cellPx;
-    for(var i=0;i<18;i++){
-      var a = Math.random() * Math.PI * 2;
-      var sp = (0.04 + Math.random() * 0.18) * cellPx;
-      particles.push({
-        x: cx, y: cy,
-        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 1, size: cellPx * (0.06 + Math.random() * 0.12),
-        color: (i % 2 === 0) ? "#34e3ff" : (i % 3 === 0 ? "#ffd166" : "#ff5fa2")
-      });
-    }
-  }
-
-  function updateParticles(dt){
-    for(var i=0;i<particles.length;i++){
-      var p = particles[i];
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      p.vy += 0.00035 * cellPx * dt;
-      p.life -= dt / 520;
-    }
-    if(particles.length) particles = particles.filter(function(p){ return p.life > 0; });
-  }
-
-  /* ---------- 绘制 ---------- */
-  function draw(){
-    if(!ctx) return;
-    ctx.clearRect(0, 0, size, size);
-
-    // 背景
-    var bg = ctx.createRadialGradient(size*0.28, size*0.22, size*0.08, size*0.5, size*0.5, size*0.85);
-    bg.addColorStop(0, "#161c44");
-    bg.addColorStop(1, "#0a0e22");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, size, size);
-
-    // 网格
-    ctx.strokeStyle = "rgba(255,255,255,.042)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for(var i=1;i<COLS;i++){
-      var p = Math.round(i * cellPx) + 0.5;
-      ctx.moveTo(p, 0); ctx.lineTo(p, size);
-      ctx.moveTo(0, p); ctx.lineTo(size, p);
-    }
-    ctx.stroke();
-
-    if(!snake.length) return;
-
-    // 食物
-    if(food.x >= 0){
-      var fx = (food.x + 0.5) * cellPx, fy = (food.y + 0.5) * cellPx;
-      var pulse = 1 + Math.sin(foodT * 4.2) * 0.09;
-      var fr = cellPx * 0.30 * pulse;
-      ctx.save();
-      ctx.shadowColor = "#ff5fa2";
-      ctx.shadowBlur = cellPx * 1.0;
-      ctx.fillStyle = "#ff5fa2";
-      ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = "rgba(255,255,255,.6)";
-      ctx.beginPath(); ctx.arc(fx - fr*0.3, fy - fr*0.3, fr*0.28, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // 蛇身（从尾到头）
-    for(var i=snake.length-1;i>=0;i--){
-      var s = snake[i];
-      var t = snake.length > 1 ? i / (snake.length - 1) : 0;
-      var pad = cellPx * 0.085;
-      var x = s.x * cellPx + pad, y = s.y * cellPx + pad;
-      var w = cellPx - pad * 2;
-      var r = Math.min(w * 0.36, 7);
-      ctx.save();
-      if(i === 0){
-        ctx.shadowColor = "rgba(94,231,255,.95)";
-        ctx.shadowBlur = cellPx * 1.1;
-        ctx.fillStyle = "#eafcff";
-      } else {
-        if(i % 4 === 0){ ctx.shadowColor = "rgba(130,150,255,.5)"; ctx.shadowBlur = cellPx * 0.55; }
-        ctx.fillStyle = mixColor([52,227,255], [138,107,255], t);
-      }
-      roundRect(x, y, w, w, r);
-      ctx.fill();
-      ctx.restore();
-
-      // 蛇头眼睛
-      if(i === 0){
-        var ex = (s.x + 0.5) * cellPx, ey = (s.y + 0.5) * cellPx;
-        var off = cellPx * 0.19, fwd = cellPx * 0.12, er = Math.max(1.4, cellPx * 0.085);
-        var px = -dir.y, py = dir.x; // 垂直方向
-        ctx.fillStyle = "#0a1a33";
-        var e1x = ex + px*off + dir.x*fwd, e1y = ey + py*off + dir.y*fwd;
-        var e2x = ex - px*off + dir.x*fwd, e2y = ey - py*off + dir.y*fwd;
-        ctx.beginPath(); ctx.arc(e1x, e1y, er, 0, Math.PI*2); ctx.arc(e2x, e2y, er, 0, Math.PI*2); ctx.fill();
-      }
-    }
-
-    // 粒子
-    for(var k=0;k<particles.length;k++){
-      var pt = particles[k];
-      ctx.globalAlpha = Math.max(0, pt.life);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // 吃到食物的瞬间闪光
-    if(flash > 0.01){
-      ctx.fillStyle = "rgba(160,240,255," + (flash * 0.10) + ")";
-      ctx.fillRect(0, 0, size, size);
-    }
-  }
-
-  /* ---------- 主循环 ---------- */
-  function loop(t){
-    if(!lastT) lastT = t;
-    var dt = Math.min(80, t - lastT);
-    lastT = t;
-    if(running && !paused){
-      acc += dt;
-      while(acc >= stepMs && running){ acc -= stepMs; step(); }
-      foodT += dt / 1000;
-      if(flash > 0) flash = Math.max(0, flash - dt / 220);
-    }
-    updateParticles(dt);
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  /* ---------- 覆盖层 ---------- */
-  function showOverlay(state){
-    if(state === "start"){
-      overlay.innerHTML =
-        '<div class="ov-icon">🐍</div>' +
-        '<div class="ov-title">霓虹贪吃蛇</div>' +
-        '<p class="ov-sub">滑动屏幕或用下方方向键操控<br>吃霓虹果 <b>+10</b>，别撞墙、别咬到自己</p>' +
-        '<button class="btn primary" data-act="start">开始游戏</button>' +
-        '<p class="ov-hint">最高分 <b>' + best + '</b></p>';
-    } else if(state === "pause"){
-      overlay.innerHTML =
-        '<div class="ov-icon">⏸</div>' +
-        '<div class="ov-title">已暂停</div>' +
-        '<div class="ov-row">' +
-          '<button class="btn primary small" data-act="resume">继续游戏</button>' +
-          '<button class="btn ghost small" data-act="retry">重新开始</button>' +
-        '</div>';
-    } else if(state === "over"){
-      overlay.innerHTML =
-        '<div class="ov-icon">💥</div>' +
-        '<div class="ov-title">游戏结束</div>' +
-        '<p class="ov-sub">本局得分</p>' +
-        '<div class="ov-score">' + score + '</div>' +
-        '<p class="ov-hint">最高分 <b>' + best + '</b></p>' +
-        '<button class="btn primary" data-act="retry">再来一局</button>';
-    }
-    overlay.classList.add("show");
-  }
-  function hideOverlay(){
-    overlay.classList.remove("show");
-    overlay.innerHTML = "";
-  }
-
-  overlay.addEventListener("click", function(e){
-    var el = e.target.closest ? e.target.closest("[data-act]") : null;
-    if(!el) return;
-    var act = el.getAttribute("data-act");
-    initAudio();
-    if(act === "start"){
-      reset(); hideOverlay();
-    } else if(act === "resume"){
-      paused = false; hideOverlay();
-    } else if(act === "retry"){
-      reset(); hideOverlay();
-    }
-  });
-
-  function togglePause(){
-    if(!running || over) return;
-    paused = !paused;
-    if(paused){ showOverlay("pause"); } else { hideOverlay(); }
-  }
-  pauseBtn.addEventListener("click", function(e){ e.preventDefault(); togglePause(); });
-
-  document.addEventListener("visibilitychange", function(){
-    if(document.hidden && running && !paused){ paused = true; showOverlay("pause"); }
-  });
-
-  /* ---------- 输入：方向键按钮 ---------- */
-  var dirMap = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
-  Array.prototype.forEach.call(document.querySelectorAll("[data-dir]"), function(btn){
-    var handler = function(e){
-      e.preventDefault();
-      var d = dirMap[btn.getAttribute("data-dir")];
-      if(d) turn(d[0], d[1]);
-    };
-    btn.addEventListener("pointerdown", handler);
-    btn.addEventListener("touchstart", handler, {passive:false});
-  });
-
-  /* ---------- 输入：滑动 ---------- */
-  var sx = 0, sy = 0, tracking = false;
-  board.addEventListener("touchstart", function(e){
-    var t = e.changedTouches[0];
-    sx = t.clientX; sy = t.clientY; tracking = true;
-  }, {passive:true});
-  board.addEventListener("touchmove", function(e){
-    if(!tracking) return;
-    e.preventDefault();
-    var t = e.changedTouches[0];
-    var dx = t.clientX - sx, dy = t.clientY - sy;
-    if(Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
-    if(Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
-    else turn(0, dy > 0 ? 1 : -1);
-    sx = t.clientX; sy = t.clientY;
-  }, {passive:false});
-  board.addEventListener("touchend", function(){ tracking = false; }, {passive:true});
-  board.addEventListener("touchcancel", function(){ tracking = false; }, {passive:true});
-
-  /* 鼠标/指针在棋盘上滑动（桌面端也能玩） */
-  var mpDown = false, mx = 0, my = 0;
-  board.addEventListener("pointerdown", function(e){
-    if(e.pointerType === "touch") return;
-    mpDown = true; mx = e.clientX; my = e.clientY;
-  });
-  window.addEventListener("pointermove", function(e){
-    if(!mpDown || e.pointerType === "touch") return;
-    var dx = e.clientX - mx, dy = e.clientY - my;
-    if(Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
-    if(Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0);
-    else turn(0, dy > 0 ? 1 : -1);
-    mx = e.clientX; my = e.clientY;
-  });
-  window.addEventListener("pointerup", function(){ mpDown = false; });
-
-  /* ---------- 输入：键盘 ---------- */
-  window.addEventListener("keydown", function(e){
-    var k = e.key;
-    if(k === "ArrowUp" || k === "w" || k === "W"){ turn(0,-1); e.preventDefault(); }
-    else if(k === "ArrowDown" || k === "s" || k === "S"){ turn(0,1); e.preventDefault(); }
-    else if(k === "ArrowLeft" || k === "a" || k === "A"){ turn(-1,0); e.preventDefault(); }
-    else if(k === "ArrowRight" || k === "d" || k === "D"){ turn(1,0); e.preventDefault(); }
-    else if(k === " " || k === "Enter"){
-      e.preventDefault();
-      initAudio();
-      if(!running || over){ reset(); hideOverlay(); }
-      else togglePause();
-    }
-  });
-
-  /* ---------- 启动 ---------- */
-  fit();
-  showOverlay("start");
-  requestAnimationFrame(function(t){ lastT = t; requestAnimationFrame(loop); });
-})();
-</script>
 </body>
 </html>
