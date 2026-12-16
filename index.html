@@ -49,7 +49,7 @@
   a{color:inherit;text-decoration:none}
   ::selection{background:#c9f2d2;color:#123c20}
   a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-  main{max-width:480px;margin:0 auto;padding:22px 18px 150px}
+  main{max-width:480px;margin:0 auto;padding:22px 18px 196px}
 
   /* 顶栏：大标题 + 圆头像（ZeroUI 主页式左上大标题） */
   .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 20px}
@@ -203,6 +203,26 @@
 
   /* 页脚 */
   .foot{margin-top:30px;text-align:center;color:#9aa0a8;font-size:12px;line-height:1.8}
+  .stats{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:0 auto 10px}
+  .vstat{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid rgba(21,23,26,.05);box-shadow:0 1px 2px rgba(20,24,30,.04),0 4px 12px rgba(20,24,30,.04);color:var(--ink2);font-size:12px;line-height:1;white-space:nowrap}
+  .vstat svg{width:14px;height:14px;flex:none;color:var(--green)}
+  .vstat.today svg{color:#2c74f0}
+  .vstat b{color:var(--ink);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .vstat b.loading{color:var(--ink3);font-weight:600}
+
+  /* 回到顶部 */
+  .topbtn{
+    position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:25;
+    width:42px;height:42px;border:1px solid rgba(21,23,26,.06);border-radius:50%;padding:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    background:rgba(255,255,255,.86);color:var(--ink);box-shadow:0 4px 14px rgba(20,24,30,.10);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    opacity:0;transform:translateY(8px) scale(.94);pointer-events:none;
+    transition:opacity .2s ease,transform .2s cubic-bezier(.2,.8,.2,1);
+  }
+  .topbtn.on{opacity:1;transform:none;pointer-events:auto}
+  .topbtn:active{transform:scale(.92)}
+  .topbtn svg{width:20px;height:20px}
 
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -266,6 +286,10 @@
   <p class="note">两版按处理器选择：骁龙版适用于高通骁龙机型，天玑版适用于联发科天玑机型，下载后点开安装即可。</p>
 
   <footer class="foot">
+    <div class="stats" aria-label="访问统计">
+      <span class="vstat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>总访问次数 <b class="visit-total loading">…</b></span>
+      <span class="vstat today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>今日访问量 <b class="visit-today loading">…</b></span>
+    </div>
     <div>© 2026 零零大人QWQ</div>
     <div>lingliong.loc.cc · 由 GitHub Pages 托管</div>
   </footer>
@@ -300,6 +324,10 @@
   <p class="note">这里会陆续上传我整理的资源，点击条目即可保存到手机。</p>
 
   <footer class="foot">
+    <div class="stats" aria-label="访问统计">
+      <span class="vstat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>总访问次数 <b class="visit-total loading">…</b></span>
+      <span class="vstat today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>今日访问量 <b class="visit-today loading">…</b></span>
+    </div>
     <div>© 2026 零零大人QWQ</div>
     <div>lingliong.loc.cc · 由 GitHub Pages 托管</div>
   </footer>
@@ -310,6 +338,7 @@
   <a href="#home" class="on" data-page="home" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M9.8 20v-5.4h4.4V20"/></svg><span>首页</span></a>
   <a href="#resources" data-page="res" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg><span>资源</span></a>
 </nav>
+<button class="topbtn" id="topBtn" type="button" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -440,6 +469,74 @@
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ if(j && typeof j === 'object'){ SITE = j; render(); } })
       .catch(function(){});
+
+    /* 回到顶部 */
+    var topBtn = document.getElementById('topBtn');
+    if (topBtn){
+      var ticking = false;
+      function syncTop(){
+        ticking = false;
+        topBtn.classList.toggle('on', window.scrollY > 320);
+      }
+      window.addEventListener('scroll', function(){
+        if (!ticking){ ticking = true; requestAnimationFrame(syncTop); }
+      }, {passive:true});
+      topBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+      syncTop();
+    }
+  })();
+
+  /* 访问统计：abacus 免费计数器（总访问 / 上海时区今日访问），失败自动重试一次 */
+  (function(){
+    var NS = 'lingliong-loc-cc';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function todayKey(){
+      try{
+        var parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+        var y = '', m = '', d = '';
+        parts.forEach(function(p){ if (p.type === 'year') y = p.value; else if (p.type === 'month') m = p.value; else if (p.type === 'day') d = p.value; });
+        if (y && m && d) return 'd-' + y + m + d;
+      }catch(e){}
+      var sh = new Date(Date.now() + 8 * 3600 * 1000);
+      function p2(n){ return n < 10 ? '0' + n : '' + n; }
+      return 'd-' + sh.getUTCFullYear() + p2(sh.getUTCMonth() + 1) + p2(sh.getUTCDate());
+    }
+    function hit(key){
+      return fetch('https://abacus.jasoncameron.dev/hit/' + NS + '/' + key, {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ return j && typeof j.value === 'number' ? j.value : null; })
+        .catch(function(){ return null; });
+    }
+    function fmt(n){ return Number(n).toLocaleString('en-US'); }
+    function animate(el, n){
+      el.classList.remove('loading');
+      if (reduce){ el.textContent = fmt(n); return; }
+      var start = performance.now(), dur = 600;
+      function step(t){
+        var k = Math.min(1, (t - start) / dur);
+        var e = 1 - Math.pow(1 - k, 3);
+        el.textContent = fmt(Math.round(n * e));
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function apply(sel, n){
+      if (n == null) return;
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){ animate(el, n); });
+    }
+    function fail(sel){
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){ el.classList.remove('loading'); el.textContent = '—'; });
+    }
+    var tries = 0;
+    function load(){
+      tries++;
+      Promise.all([hit('visits'), hit(todayKey())]).then(function(a){
+        if (a[0] != null) apply('.visit-total', a[0]); else if (tries >= 2) fail('.visit-total');
+        if (a[1] != null) apply('.visit-today', a[1]); else if (tries >= 2) fail('.visit-today');
+        if ((a[0] == null || a[1] == null) && tries < 2) setTimeout(load, 2500);
+      });
+    }
+    load();
   })();
 </script>
 
