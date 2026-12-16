@@ -48,5 +48,12 @@
   ],
   "resources": [],
   "notice": "喵",
-  "updatedAt": 1797452844501
+  "updatedAt": 1797465244338,
+  "sponsor": {
+    "enabled": true,
+    "title": "赞助支持",
+    "desc": "",
+    "img": "assets/sponsor-mxqse7r8.png",
+    "url": ""
+  }
 }
