@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f7">
+<meta name="theme-color" content="#f5f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <title>页面走丢了 · 零零大人QWQ</title>
 <link rel="icon" type="image/jpeg" href="/avatar.jpg">
@@ -33,6 +35,12 @@
   }
   .btn:active{transform:scale(.95)}
   .foot{margin-top:20px;color:var(--ink3);font-size:12px;line-height:1.8}
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0f1114;--card:#1a1d21;--ink:#eef0f2;--ink2:#a3a9b2;--ink3:#6f7680;--green:#34cf62;--green-soft:#1c3a29;--green-ink:#8fe0a8;--shadow:0 1px 2px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.26)}
+    body{background:radial-gradient(120% 46% at 50% -6%,rgba(46,196,90,.11) 0%,rgba(46,196,90,0) 70%),radial-gradient(90% 34% at 100% 0%,rgba(44,116,240,.10) 0%,rgba(44,116,240,0) 60%,transparent 100%),var(--bg)}
+    .avatar{background:#24282e;box-shadow:0 0 0 3px #1a1d21,0 6px 16px rgba(0,0,0,.35)}
+    .btn{color:#08150c}
+  }
 </style>
 </head>
 <body>
