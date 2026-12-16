@@ -101,8 +101,15 @@
   .key.left{grid-column:1;grid-row:2}
   .key.right{grid-column:3;grid-row:2}
   .key.down{grid-column:2;grid-row:3}
+  .side{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
   .tip{font-size:12px;line-height:1.8;color:#7785b3;max-width:120px}
   .tip b{color:#9fb6ff;font-weight:600}
+  .bloglink{
+    display:inline-block;padding:8px 14px;border-radius:999px;white-space:nowrap;
+    border:1px solid rgba(94,231,255,.32);background:rgba(94,231,255,.10);
+    color:#bfe9ff;text-decoration:none;font-size:12.5px;font-weight:600;
+  }
+  .bloglink:active{background:rgba(94,231,255,.24)}
   @media (max-height:640px){
     .dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:5px}
     .key{border-radius:15px;font-size:15px}
@@ -135,7 +142,10 @@
       <button class="key right" data-dir="right" aria-label="右">▶</button>
       <button class="key down"  data-dir="down"  aria-label="下">▼</button>
     </div>
-    <div class="tip">在棋盘上<b>滑动</b>也能转向<br>电脑上可用方向键 / WASD</div>
+    <div class="side">
+      <div class="tip">在棋盘上<b>滑动</b>也能转向<br>电脑上可用方向键 / WASD</div>
+      <a class="bloglink" href="/blog/">📝 我的博客 →</a>
+    </div>
   </footer>
 </div>
 
