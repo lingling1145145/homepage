@@ -46,5 +46,7 @@
       "type": "application/vnd.android.package-archive"
     }
   ],
-  "resources": []
+  "resources": [],
+  "notice": "喵",
+  "updatedAt": 1797452844501
 }
