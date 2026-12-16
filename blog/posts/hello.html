@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060a18">
+<title>开站啦：lingliong.loc.cc 上线记 · lingliong 的博客</title>
+<style>
+  :root{--bg:#060a18;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12);--text:#eaf0ff;--muted:#8f9bc4;--cyan:#5ee7ff;--violet:#9b8cff;--pink:#ff7ad9}
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:var(--text);line-height:1.8;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 620px at 8% -8%, rgba(56,96,255,.38) 0%, transparent 55%),
+      radial-gradient(820px 620px at 108% 100%, rgba(150,60,255,.34) 0%, transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  a{color:var(--cyan)}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 18px 64px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+  .logo{font-weight:800;font-size:18px;letter-spacing:.4px;text-decoration:none;display:flex;align-items:center;gap:8px;
+    background:linear-gradient(90deg,#5ee7ff,#9b8cff 58%,#ff7ad9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo i{width:10px;height:10px;border-radius:50%;flex:none;background:#34e3ff;box-shadow:0 0 14px #34e3ff}
+  .back{font-size:13px;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+  .back:hover{color:#fff}
+  article{
+    padding:24px 20px 26px;border-radius:22px;
+    background:var(--card);border:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px rgba(40,120,255,.12);
+  }
+  .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .tag{display:inline-block;font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;color:#9fe9ff;background:rgba(94,231,255,.12);border:1px solid rgba(94,231,255,.28)}
+  h1{margin:0 0 12px;font-size:26px;line-height:1.4;letter-spacing:.4px}
+  .lead{margin:0 0 20px;font-size:15px;color:#a9b4d6}
+  h2{font-size:18px;margin:30px 0 10px;padding-left:12px;border-left:3px solid var(--cyan);line-height:1.5}
+  p{margin:0 0 14px;font-size:15.5px;color:#cfd8f5}
+  ul,ol{margin:0 0 14px;padding-left:22px;color:#cfd8f5;font-size:15.5px}
+  li{margin:4px 0}
+  strong{color:#fff}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;padding:2px 6px;border-radius:6px;background:rgba(94,231,255,.12);color:#a8ecff}
+  pre{margin:0 0 16px;padding:14px 15px;border-radius:14px;overflow-x:auto;background:rgba(2,6,18,.6);border:1px solid rgba(255,255,255,.1);line-height:1.7}
+  pre code{padding:0;background:none;color:#c3ecff;font-size:13px}
+  blockquote{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--violet);border-radius:0 12px 12px 0;background:rgba(155,140,255,.1);color:#b9c2e6;font-size:15px}
+  hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:26px 0 18px}
+  .pager{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13.5px}
+  .pager a{text-decoration:none;color:#bfe9ff;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+  .pager a:hover{background:rgba(94,231,255,.14)}
+  .pager span{color:#6f7ca6;font-size:12px;align-self:center}
+  .foot{margin-top:26px;text-align:center;font-size:12px;color:#6f7ca6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="/"><i></i>lingliong</a>
+    <a class="back" href="/blog/">← 返回博客列表</a>
+  </header>
+
+  <article>
+    <div class="meta"><span class="tag">站点</span><time>2026-12-16</time><span>· 3 分钟读完</span></div>
+    <h1>开站啦：lingliong.loc.cc 上线记</h1>
+    <p class="lead">这个站终于从「想法」变成了能打开的页面。趁热把它是怎么搭起来的记一下，以后换设备、换托管也用得着。</p>
+
+    <h2>为什么想弄一个站</h2>
+    <p>一直想要一个完全属于自己的小角落：不用注册、不用登录，发一个链接对方就能打开。可以放名片、放小游戏，以后还能写点东西。域名是免费二级域名 <code>lingliong.loc.cc</code>，托管用 GitHub Pages，零成本就能跑起来。</p>
+
+    <h2>它是怎么搭的</h2>
+    <ul>
+      <li><strong>域名</strong>：NodeLoc 的免费二级域名 <code>lingliong.loc.cc</code>，DNS 在新后台 Yunamo 上管理；</li>
+      <li><strong>托管</strong>：GitHub 公开仓库 <code>lingling1145145/homepage</code>，把文件推上去就行；</li>
+      <li><strong>绑定</strong>：仓库 Settings → Pages 里填好 Custom domain，再去 DNS 加一条 CNAME。</li>
+    </ul>
+    <p>DNS 里那条记录长这样：</p>
+    <pre><code>类型：CNAME
+名称：@
+值：  lingling1145145.github.io
+TTL：默认</code></pre>
+
+    <h2>踩过的几个小坑</h2>
+    <ul>
+      <li>旧域名面板 <code>free.nodeloc.com</code> 已经停用，现在要去 <code>yunamo.com</code> 登录管理；</li>
+      <li>GitHub 用户名如果带了手机号，别人一眼就能看到，建议在账号设置里改掉；</li>
+      <li>HTTPS 证书是 GitHub 自动签发的，DNS 生效后还要等一会儿，别急着以为配错了；</li>
+      <li>DNS 生效后先刷新几遍，手机浏览器有时会缓存旧的错误页。</li>
+    </ul>
+
+    <h2>接下来</h2>
+    <p>先把小游戏做顺手，再慢慢往博客里填东西。想到什么写什么，碎片也行。</p>
+    <blockquote>慢慢来，一个自己的小站，能打开、能玩、能写，就已经挺好了。</blockquote>
+
+    <hr>
+    <div class="pager">
+      <span>已是第一篇</span>
+      <a href="/blog/posts/snake.html">下一篇：霓虹贪吃蛇 →</a>
+    </div>
+  </article>
+
+  <footer class="foot">© 2026 lingliong.loc.cc · <a href="/blog/">博客首页</a></footer>
+</div>
+</body>
+</html>
