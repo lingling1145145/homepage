@@ -510,7 +510,9 @@
         if (n && SITE.profile.name) n.textContent = SITE.profile.name;
         if (sb && SITE.profile.sub) sb.textContent = SITE.profile.sub;
         if (SITE.profile.avatarV){
-          Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = '/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV); });
+          var avUrl = '/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV);
+          Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = avUrl; });
+          Array.prototype.forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'), function(l){ l.href = avUrl; });
         }
       }
       var nt = document.getElementById('notice'), ntx = document.getElementById('noticeTxt');
