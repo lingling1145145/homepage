@@ -37,7 +37,7 @@
       "tone": "teal",
       "type": "application/vnd.android.package-archive",
       "mirrors": [
-        "https://github.com/lingling1145145/homepage/releases/latest/download/yijiansuo-snapdragon-v3.13.apk"
+        "https://lingliong-auth.pages.dev/dl/snapdragon"
       ],
       "sha256": "7d3018ecc0c659c356b485bf318e6e2440d0fc122caa5ecbc977441fedc0e90a"
     },
@@ -49,7 +49,7 @@
       "tone": "green",
       "type": "application/vnd.android.package-archive",
       "mirrors": [
-        "https://github.com/lingling1145145/homepage/releases/latest/download/yijiansuo-dimensity-v1.27.apk"
+        "https://lingliong-auth.pages.dev/dl/dimensity"
       ],
       "sha256": "edf62f5f742cfe8150939d5220ffacbc10591888facf7f94f6c4984d80cec2ec"
     }
