@@ -23,6 +23,9 @@ jobs:
           REPORT_API_BASE: https://lingliong-auth.pages.dev
         run: python3 scripts/weekly_report.py
       - name: Build SEO files
+        env:
+          LINGLIONG_STATS_SECRET: ${{ secrets.LINGLIONG_STATS_SECRET }}
+          REPORT_API_BASE: https://lingliong-auth.pages.dev
         run: python3 scripts/build_seo.py
       - name: Commit report
         run: |
