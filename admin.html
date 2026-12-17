@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com https://uploads.github.com https://github.com https://cloudflare-dns.com https://dns.alidns.com https://dns.google https://lingliong-auth.pages.dev https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>后台管理 · 零零大人QWQ</title>
 <link rel="icon" type="image/jpeg" href="/avatar.jpg">
 <style>
@@ -1533,6 +1535,8 @@
         iconPicker('fIcon') +
         toneField('fTone', d.tone) +
         field('文件类型', 'fType', d.type || DEFAULT_APK_TYPE, '选填，自动识别') +
+        field('SHA-256 校验值', 'fSha256', d.sha256, '选填，64 位十六进制；选择本地文件后自动计算', '') +
+        field('MD5 校验值', 'fMd5', d.md5, '选填，32 位十六进制', '') +
         '</div>' + btns;
     } else if(key === 'apps'){
       html = orderBtns + PREVIEW_HTML + '<div class="card">' +
@@ -1548,6 +1552,8 @@
         '</div>' +
         iconPicker('fIcon') +
         field('文件类型', 'fType', d.type || DEFAULT_APK_TYPE, '选填，自动识别') +
+        field('SHA-256 校验值', 'fSha256', d.sha256, '选填，64 位十六进制；选择本地文件后自动计算', '') +
+        field('MD5 校验值', 'fMd5', d.md5, '选填，32 位十六进制', '') +
         '</div>' + btns;
     } else if(key === 'links'){
       html = orderBtns + PREVIEW_HTML + '<div class="card">' +
@@ -1569,6 +1575,16 @@
       $('fFile').addEventListener('change', function(){
         var f = this.files[0]; if(!f) return;
         pendingApkIcon = ''; pendingApkMeta = null;
+        if($('fSha256')) $('fSha256').value = '';
+        if(window.crypto && crypto.subtle && f.size <= 200 * 1024 * 1024){
+          (function(fileRef){
+            fileRef.arrayBuffer().then(function(buf){ return crypto.subtle.digest('SHA-256', buf); }).then(function(dig){
+              if(!$('fFile') || $('fFile').files[0] !== fileRef) return;
+              var hex = Array.prototype.map.call(new Uint8Array(dig), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+              if($('fSha256')) $('fSha256').value = hex;
+            }).catch(function(){});
+          })(f);
+        }
         var hint = $('apkHint'); if(hint){ hint.className = 'apkhint'; hint.textContent = ''; }
         var base = f.name.replace(/\.[^.]+$/, '');
         var tc = $('fType');
@@ -1654,6 +1670,14 @@
         if(!val('fTitle') || !val('fHref')) return alert('请填写标题和跳转链接');
         item = {title: val('fTitle'), sub: val('fSub'), href: val('fHref'), icon: val('fIcon') || val('fTitle').charAt(0), tone: val('fTone')};
         if(val('fBlank')) item.blank = true;
+      }
+      if(key === 'resources' || key === 'apps'){
+        var rawSha = val('fSha256').toLowerCase();
+        var rawMd5 = val('fMd5').toLowerCase();
+        if(rawSha && !/^[a-f0-9]{64}$/.test(rawSha)) return alert('SHA-256 校验值应为 64 位十六进制');
+        if(rawMd5 && !/^[a-f0-9]{32}$/.test(rawMd5)) return alert('MD5 校验值应为 32 位十六进制');
+        if(rawSha) item.sha256 = rawSha;
+        if(rawMd5) item.md5 = rawMd5;
       }
       if(sheetSaving) return;
       sheetSaving = true;
