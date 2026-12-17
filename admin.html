@@ -649,10 +649,33 @@
     box.innerHTML = '<div class="emptyline">正在体检…</div>';
     if($('healthTime')) $('healthTime').textContent = '';
     function safe(p){ return p.then(function(v){ return {ok:true, v:v}; }).catch(function(e){ return {ok:false, e:(e && e.message) || String(e)}; }); }
-    var dns = fetch('https://cloudflare-dns.com/dns-query?name=lingliong.loc.cc&type=A', {headers:{'Accept':'application/dns-json'}, cache:'no-store'})
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(j){ if(!j || !j.Answer) return null; return j.Answer.filter(function(a){ return a.type === 1; }).map(function(a){ return a.data; }); })
-      .catch(function(){ return null; });
+    function queryA(){
+      var urls = [
+        'https://cloudflare-dns.com/dns-query?name=lingliong.loc.cc&type=A',
+        'https://dns.alidns.com/resolve?name=lingliong.loc.cc&type=A',
+        'https://dns.google/resolve?name=lingliong.loc.cc&type=A'
+      ];
+      return new Promise(function(resolve){
+        var i = 0;
+        function next(){
+          if(i >= urls.length) return resolve(null);
+          var url = urls[i++], done = false;
+          var ctl = window.AbortController ? new AbortController() : null;
+          var tm = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 6000) : null;
+          function finish(v){ if(done) return; done = true; if(tm) clearTimeout(tm); if(v) resolve(v); else next(); }
+          fetch(url, {headers:{'Accept':'application/dns-json'}, cache:'no-store', signal: ctl ? ctl.signal : undefined})
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(j){
+              if(!j || !j.Answer) return finish(null);
+              var ips = j.Answer.filter(function(a){ return a.type === 1; }).map(function(a){ return a.data; }).filter(function(x){ return /^\d+\.\d+\.\d+\.\d+$/.test(x); });
+              finish(ips.length ? ips : null);
+            })
+            .catch(function(){ finish(null); });
+        }
+        next();
+      });
+    }
+    var dns = queryA();
     Promise.all([safe(gh('GET','pages?t=' + Date.now())), safe(gh('GET','pages/builds/latest?t=' + Date.now())), safe(gh('GET','')), dns]).then(function(res){
       var pg = res[0], bd = res[1], rp = res[2], ips = res[3], rows = [];
       if(pg.ok && pg.v){
@@ -669,7 +692,7 @@
       else rows.push(hrow('warn','最新部署','读取失败', bd.e || ''));
       if(rp.ok && rp.v){ var mb = (rp.v.size || 0) / 1024; rows.push(hrow(mb < 800 ? 'ok' : 'warn','仓库占用', fmtSize((rp.v.size || 0) * 1024), 'GitHub 建议仓库保持在 1 GB 以内')); }
       if(ips && ips.length){ var okIp = ips.filter(function(x){ return GH_PAGES_IPS.indexOf(x) >= 0; }).length; rows.push(hrow(okIp === ips.length ? 'ok' : 'warn','DNS A 记录', ips.join(' / '), okIp === ips.length ? '指向 GitHub Pages 正常' : '与 GitHub Pages 推荐 IP 不一致')); }
-      else rows.push(hrow('warn','DNS A 记录','未查到 / 查询失败','Cloudflare DoH 不可用时不影响其他检查'));
+      else rows.push(hrow('warn','DNS A 记录','未查到 / 查询失败','当前网络拦截了 DoH 查询时可忽略，不影响网站访问'));
       box.innerHTML = rows.join('');
       if($('healthTime')) $('healthTime').textContent = '上次体检：' + fmtClock(new Date()) + ' · 仓库 ' + CFG.owner + '/' + CFG.repo;
     });
@@ -838,9 +861,12 @@
         if(!b || !b.commit){ setDeployMsg('已保存 · 约 30～60 秒后生效'); return; }
         if(b.commit === sha){
           if(b.status === 'built') setDeployMsg('已上线 ✓');
-          else if(b.status === 'errored') setDeployMsg('部署失败，请稍后重试');
+          else if(b.status === 'errored'){
+            if(tries < 20){ setDeployMsg('部署异常，等待自动重试…'); deployTimer = setTimeout(check, 4000); }
+            else setDeployMsg('部署失败，请稍后重试');
+          }
           else { setDeployMsg('部署中…'); deployTimer = setTimeout(check, 3000); }
-        } else if(tries >= 20){
+        } else if(tries >= 30){
           setDeployMsg('已保存 · 稍后生效');
         } else {
           deployTimer = setTimeout(check, 3000);
