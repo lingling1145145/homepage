@@ -10,7 +10,7 @@
 <title>页面走丢了 · 零零大人QWQ</title>
 <link rel="icon" type="image/jpeg" href="/avatar.jpg">
 <style>
-  :root{--bg:#f5f6f7;--card:#fff;--ink:#15171a;--ink2:#6a7078;--ink3:#9aa0a8;--green:#2ec45a;--green-soft:#d9f3dd;--green-ink:#1d6b37;--shadow:0 1px 2px rgba(20,24,30,.04),0 6px 18px rgba(20,24,30,.04)}
+  :root{--bg:#f5f6f7;--card:#fff;--ink:#15171a;--ink2:#6a7078;--ink3:#9aa0a8;--green:#2ec45a;--green-soft:#d9f3dd;--green-ink:#1d6b37;--line:rgba(20,24,30,.07);--shadow:0 1px 2px rgba(20,24,30,.04),0 6px 18px rgba(20,24,30,.04);--game-bg:#f7faf7}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
@@ -23,7 +23,7 @@
   a{color:inherit;text-decoration:none}
   .wrap{width:100%;max-width:420px;text-align:center}
   .avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 18px;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(20,24,30,.10);background:#e9ebee}
-  .card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:38px 24px 34px}
+  .card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:38px 24px 26px}
   .big{font-size:56px;font-weight:800;letter-spacing:2px;color:var(--green);line-height:1}
   .t{margin:12px 0 0;font-size:19px;font-weight:700}
   .s{margin:8px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.65}
@@ -34,9 +34,16 @@
     transition:transform .18s cubic-bezier(.2,.8,.2,1);
   }
   .btn:active{transform:scale(.95)}
+  .game{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);text-align:left}
+  .game-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .game-head b{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .game-head span{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+  .game-box{position:relative;border-radius:16px;overflow:hidden;background:var(--game-bg);border:1px solid var(--line)}
+  #game{width:100%;aspect-ratio:360/140;display:block;touch-action:none;cursor:pointer;outline:none}
+  .game-tip{margin-top:8px;font-size:11.5px;color:var(--ink3);line-height:1.5;text-align:center}
   .foot{margin-top:20px;color:var(--ink3);font-size:12px;line-height:1.8}
   @media (prefers-color-scheme: dark){
-    :root{--bg:#0f1114;--card:#1a1d21;--ink:#eef0f2;--ink2:#a3a9b2;--ink3:#6f7680;--green:#34cf62;--green-soft:#1c3a29;--green-ink:#8fe0a8;--shadow:0 1px 2px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.26)}
+    :root{--bg:#0f1114;--card:#1a1d21;--ink:#eef0f2;--ink2:#a3a9b2;--ink3:#6f7680;--green:#34cf62;--green-soft:#1c3a29;--green-ink:#8fe0a8;--line:rgba(255,255,255,.07);--shadow:0 1px 2px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.26);--game-bg:#14171a}
     body{background:radial-gradient(120% 46% at 50% -6%,rgba(46,196,90,.11) 0%,rgba(46,196,90,0) 70%),radial-gradient(90% 34% at 100% 0%,rgba(44,116,240,.10) 0%,rgba(44,116,240,0) 60%,transparent 100%),var(--bg)}
     .avatar{background:#24282e;box-shadow:0 0 0 3px #1a1d21,0 6px 16px rgba(0,0,0,.35)}
     .btn{color:#08150c}
@@ -51,8 +58,340 @@
       <div class="t">页面走丢了</div>
       <div class="s">这个地址没有东西，可能是手滑输错了，<br>或者链接已经被移动、删除。</div>
       <a class="btn" href="/">回首页看看</a>
+
+      <div class="game">
+        <div class="game-head"><b>小恐龙跳一跳</b><span>点击画面 / 空格起跳</span></div>
+        <div class="game-box">
+          <canvas id="game" width="360" height="140" role="img" aria-label="小恐龙跳一跳小游戏，点击或按空格起跳"></canvas>
+        </div>
+        <div class="game-tip">躲开仙人掌，看看能跑多远 · 最高分自动保存在本机</div>
+      </div>
     </div>
     <div class="foot">© 2026 零零大人QWQ · lingliong.loc.cc</div>
   </main>
+
+<script>
+(function(){
+  var cv = document.getElementById('game');
+  if(!cv) return;
+  var ctx = cv.getContext('2d');
+  var W = 360, H = 140, GROUND = 112, DINO_X = 28, BASE_SPEED = 4.5;
+  var BEST_KEY = 'll_dino_best_v1';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function colors(){
+    var d = !!(mq && mq.matches);
+    return {
+      dino: d ? '#34cf62' : '#2ec45a',
+      eye: d ? '#1a1d21' : '#ffffff',
+      cactus: d ? '#99a3ad' : '#7b838c',
+      ground: d ? 'rgba(255,255,255,.18)' : 'rgba(21,23,26,.16)',
+      cloud: d ? 'rgba(255,255,255,.10)' : 'rgba(106,112,120,.13)',
+      text: d ? '#9aa3ad' : '#8a929b',
+      ink: d ? '#eef0f2' : '#15171a',
+      sub: d ? '#a3a9b2' : '#6a7078',
+      panel: d ? 'rgba(26,29,33,.94)' : 'rgba(255,255,255,.94)'
+    };
+  }
+
+  var DINO = [
+    '.............######.',
+    '............########',
+    '............##o#####',
+    '............########',
+    '...........#########',
+    '..........##########',
+    '##........##########',
+    '###......###########',
+    '####....############',
+    '#####..#############',
+    '####################',
+    '.###################',
+    '..####..#####..####.'
+  ];
+  var CELL = 2;
+
+  var mode = 'ready';      // ready | play | over
+  var jumpY = 0, vel = 0, onGround = true;
+  var obstacles = [], distance = 0, score = 0, speed = BASE_SPEED;
+  var sinceSpawn = 0, nextSpawn = 110;
+  var clouds = [{x:70,y:24,s:.9},{x:190,y:46,s:.7},{x:300,y:20,s:1.05}];
+  var legT = 0, lastTs = 0, overAt = 0, best = loadBest(), newBest = false;
+
+  function loadBest(){
+    try{ var v = parseInt(localStorage.getItem(BEST_KEY) || '0', 10); return isFinite(v) && v > 0 ? v : 0; }catch(e){ return 0; }
+  }
+  function saveBest(){
+    try{ localStorage.setItem(BEST_KEY, String(best)); }catch(e){}
+  }
+  function pad(n){
+    n = Math.max(0, Math.floor(n));
+    var s = String(n);
+    while(s.length < 4) s = '0' + s;
+    return s;
+  }
+
+  function fit(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    draw();
+  }
+
+  function reset(startNow){
+    obstacles = []; distance = 0; score = 0; speed = BASE_SPEED;
+    sinceSpawn = 0; nextSpawn = 110; jumpY = 0; vel = 0; onGround = true;
+    newBest = false; legT = 0;
+    if(startNow){
+      mode = 'play';
+      vel = -8.6; onGround = false;
+    } else {
+      mode = 'ready';
+    }
+  }
+
+  function jump(){
+    if(mode === 'ready'){
+      mode = 'play'; vel = -8.6; onGround = false;
+    } else if(mode === 'play'){
+      if(onGround){ vel = -8.6; onGround = false; }
+    } else if(mode === 'over'){
+      if(performance.now() - overAt > 480){ reset(true); }
+    }
+  }
+
+  function spawnObstacle(){
+    var r = Math.random();
+    var kind = r < 0.36 ? 0 : (r < 0.76 ? 1 : 2);
+    var h, w;
+    if(kind === 0){ h = 26 + Math.random() * 9; w = 12; }
+    else if(kind === 1){ h = 24 + Math.random() * 8; w = 24; }
+    else { h = 38 + Math.random() * 8; w = 15; }
+    if(score > 80 && Math.random() < 0.25){ h += 6; }
+    obstacles.push({x: W + 12, w: w, h: Math.round(h), kind: kind});
+    sinceSpawn = 0;
+    nextSpawn = speed * 60 * (0.82 + Math.random() * 0.62);
+  }
+
+  function hitTest(){
+    var bx = DINO_X + 7, by = GROUND + jumpY - 28, bw = 26, bh = 23;
+    for(var i = 0; i < obstacles.length; i++){
+      var o = obstacles[i];
+      if(o.x + o.w - 2 > bx && o.x + 2 < bx + bw && GROUND - o.h < by + bh && GROUND > by + 3) return true;
+    }
+    return false;
+  }
+
+  function gameOver(){
+    mode = 'over'; overAt = performance.now(); onGround = true; jumpY = 0; vel = 0;
+    if(score > best){ best = score; newBest = true; saveBest(); }
+    try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+  }
+
+  function update(dt){
+    if(mode === 'play'){
+      distance += speed * dt;
+      score = Math.floor(distance / 10);
+      speed = Math.min(10, BASE_SPEED + score * 0.011);
+      sinceSpawn += speed * dt;
+      if(sinceSpawn >= nextSpawn) spawnObstacle();
+      for(var i = obstacles.length - 1; i >= 0; i--){
+        obstacles[i].x -= speed * dt;
+        if(obstacles[i].x + obstacles[i].w < -6) obstacles.splice(i, 1);
+      }
+      if(!onGround){
+        vel += 0.62 * dt;
+        jumpY += vel * dt;
+        if(jumpY >= 0){ jumpY = 0; vel = 0; onGround = true; }
+      }
+      legT += dt;
+      if(hitTest()) gameOver();
+    } else if(mode === 'ready'){
+      legT += dt * 0.75;
+    }
+    var cs = mode === 'play' ? 0.35 + speed * 0.035 : 0.22;
+    for(var c = 0; c < clouds.length; c++){
+      clouds[c].x -= cs * clouds[c].s * dt;
+      if(clouds[c].x < -46){ clouds[c].x = W + 20 + Math.random() * 40; clouds[c].y = 14 + Math.random() * 38; }
+    }
+  }
+
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCloud(c){
+    ctx.fillStyle = colors().cloud;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 18 * c.s, 5 * c.s, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.x + 10 * c.s, c.y - 4 * c.s, 11 * c.s, 4 * c.s, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.x - 9 * c.s, c.y - 2 * c.s, 9 * c.s, 3.5 * c.s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawDino(x, top, running, dead){
+    var th = colors();
+    var frame = Math.floor(legT / 5) % 2;
+    // pixel body
+    for(var r = 0; r < DINO.length; r++){
+      var row = DINO[r];
+      for(var c = 0; c < row.length; c++){
+        var ch = row.charAt(c);
+        if(ch === '#'){ ctx.fillStyle = th.dino; ctx.fillRect(x + c * CELL, top + r * CELL, CELL + 0.4, CELL + 0.4); }
+        else if(ch === 'o'){ ctx.fillStyle = th.eye; ctx.fillRect(x + c * CELL, top + r * CELL, CELL + 0.4, CELL + 0.4); }
+      }
+    }
+    // legs
+    ctx.fillStyle = th.dino;
+    var legY = top + DINO.length * CELL;
+    if(!onGround && mode === 'play' && !dead){
+      ctx.fillRect(x + 12, legY - 2, 4, 5);
+      ctx.fillRect(x + 26, legY - 2, 4, 5);
+    } else if(dead){
+      ctx.fillRect(x + 10, legY, 4, 6);
+      ctx.fillRect(x + 26, legY, 4, 6);
+    } else if(running && frame === 1){
+      ctx.fillRect(x + 12, legY, 4, 6);
+      ctx.fillRect(x + 28, legY, 4, 6);
+    } else {
+      ctx.fillRect(x + 8, legY, 4, 6);
+      ctx.fillRect(x + 24, legY, 4, 6);
+    }
+  }
+
+  function drawCactus(o){
+    var th = colors();
+    ctx.fillStyle = th.cactus;
+    var base = GROUND;
+    var x = o.x, h = o.h, w = o.w;
+    if(o.kind === 1){
+      // double
+      ctx.fillRect(x + 2, base - h, 7, h);
+      ctx.fillRect(x + 15, base - h + 5, 7, h - 5);
+      ctx.fillRect(x + 9, base - h + 10, 6, 4);
+      ctx.fillRect(x + 9, base - h * 0.55, 3, h * 0.24);
+      ctx.fillRect(x - 1 + 0, base - h * 0.62, 3, 8);
+      ctx.fillRect(x, base - h * 0.62 + 6, 4, 3);
+      ctx.fillRect(x + 22, base - h * 0.72, 3, 8);
+      ctx.fillRect(x + 18, base - h * 0.72 + 6, 5, 3);
+    } else {
+      var sw = o.kind === 2 ? 8 : 6;
+      ctx.fillRect(x + (w - sw) / 2, base - h, sw, h);
+      var armH = Math.round(h * 0.3);
+      var ay = base - Math.round(h * 0.64);
+      ctx.fillRect(x + 1, ay, 3, armH);
+      ctx.fillRect(x + 1, ay + armH - 3, (w - sw) / 2 + 2, 3);
+      ctx.fillRect(x + w - 4, ay - 4, 3, armH + 4);
+      ctx.fillRect(x + (w + sw) / 2 - 2, ay + armH - 7, (w - sw) / 2 + 2, 3);
+    }
+  }
+
+  function draw(){
+    var th = colors();
+    ctx.clearRect(0, 0, W, H);
+    // background
+    ctx.fillStyle = th.cloud;
+    // (clouds drawn individually)
+    for(var c = 0; c < clouds.length; c++) drawCloud(clouds[c]);
+
+    // ground line + dashes
+    ctx.fillStyle = th.ground;
+    ctx.fillRect(0, GROUND + 1, W, 1.5);
+    var off = distance % 30;
+    for(var gx = -off; gx < W; gx += 30){
+      ctx.fillRect(gx + 6, GROUND + 6, 7, 1.5);
+    }
+    for(var gx2 = -off + 12; gx2 < W; gx2 += 60){
+      ctx.fillRect(gx2 + 34, GROUND + 10, 4, 1.2);
+    }
+
+    // obstacles
+    for(var i = 0; i < obstacles.length; i++) drawCactus(obstacles[i]);
+
+    // dino
+    var dTop = GROUND + jumpY - 32;
+    drawDino(DINO_X, dTop, mode !== 'ready', mode === 'over');
+
+    // score
+    ctx.font = '600 12px "SFMono-Regular",Consolas,"Roboto Mono",monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = th.text;
+    ctx.fillText('HI ' + pad(best) + '   ' + pad(score), W - 12, 12);
+
+    // overlays
+    ctx.textAlign = 'center';
+    if(mode === 'ready'){
+      var blink = 0.62 + 0.38 * Math.sin(performance.now() / 380);
+      ctx.globalAlpha = blink;
+      ctx.fillStyle = th.ink;
+      ctx.font = '700 13px "MiSans","PingFang SC",system-ui,sans-serif';
+      ctx.fillText('点击画面 / 按空格起跳', W / 2, 38);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = th.sub;
+      ctx.font = '500 11px "MiSans","PingFang SC",system-ui,sans-serif';
+      ctx.fillText('躲开仙人掌，看看能跑多远', W / 2, 58);
+    } else if(mode === 'over'){
+      ctx.fillStyle = th.panel;
+      roundRect(W / 2 - 88, 26, 176, 54, 14);
+      ctx.fill();
+      ctx.fillStyle = th.ink;
+      ctx.font = '700 14px "MiSans","PingFang SC",system-ui,sans-serif';
+      ctx.fillText(newBest ? '新纪录！' : '游戏结束', W / 2, 36);
+      ctx.fillStyle = th.sub;
+      ctx.font = '500 11px "MiSans","PingFang SC",system-ui,sans-serif';
+      ctx.fillText('本局 ' + score + ' 分 · 点击 / 空格重新开始', W / 2, 58);
+    }
+  }
+
+  function loop(ts){
+    if(!lastTs) lastTs = ts;
+    var dt = (ts - lastTs) / 16.667;
+    lastTs = ts;
+    if(dt > 2.4) dt = 2.4;
+    if(dt > 0) update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    if(e.cancelable) e.preventDefault();
+    jump();
+  }, {passive: false});
+  window.addEventListener('keydown', function(e){
+    if(e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW'){
+      var tag = e.target && e.target.tagName;
+      if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+      e.preventDefault();
+      jump();
+    }
+  });
+  window.addEventListener('resize', fit);
+  if(mq && mq.addEventListener) mq.addEventListener('change', fit);
+  document.addEventListener('visibilitychange', function(){ lastTs = 0; });
+
+  fit();
+  requestAnimationFrame(loop);
+})();
+(function(){
+  try{
+    fetch('data/site.json?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      var v = j && j.profile && j.profile.avatarV;
+      if(!v) return;
+      var u = '/avatar.jpg?v=' + encodeURIComponent(v);
+      Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = u; });
+      Array.prototype.forEach.call(document.querySelectorAll('link[rel="icon"]'), function(l){ l.href = u; });
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
