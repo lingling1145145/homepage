@@ -47,13 +47,18 @@
     }
   ],
   "resources": [],
-  "notice": "喵",
-  "updatedAt": 1797477486535,
+  "notice": "༼つ◕_◕༽つ",
+  "updatedAt": 1797491040536,
   "sponsor": {
     "enabled": false,
     "title": "赞助支持",
     "desc": "",
     "img": "assets/sponsor-mxqsfvs5.png",
     "url": ""
+  },
+  "music": {
+    "enabled": false,
+    "url": "",
+    "title": "背景音乐"
   }
 }
