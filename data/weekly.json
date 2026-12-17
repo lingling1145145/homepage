@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-17T04:54:25+08:00",
+  "generatedAt": "2026-12-17T20:35:55+08:00",
   "weekStart": "2026-12-07",
   "weekEnd": "2026-12-13",
   "visitsTotal": 0,
-  "cumulative": 43,
+  "cumulative": 251,
   "daily": [
     {
       "date": "2026-12-07",
@@ -34,17 +34,17 @@
       "count": 0
     }
   ],
-  "downloadsTotal": 4,
+  "downloadsTotal": 33,
   "downloads": [
-    {
-      "name": "一键解锁 · 骁龙版",
-      "type": "应用",
-      "count": 2
-    },
     {
       "name": "一键解锁 · 天玑版",
       "type": "应用",
-      "count": 2
+      "count": 17
+    },
+    {
+      "name": "一键解锁 · 骁龙版",
+      "type": "应用",
+      "count": 16
     }
   ]
 }
