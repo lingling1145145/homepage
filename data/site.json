@@ -53,8 +53,14 @@
     }
   ],
   "resources": [],
-  "notice": "喵喵喵",
-  "updatedAt": 1797492330434,
+  "notice": {
+    "text": "喵喵喵",
+    "url": "",
+    "linkText": "",
+    "expiresAt": 0,
+    "closable": true
+  },
+  "updatedAt": 1797494340113,
   "sponsor": {
     "enabled": false,
     "title": "赞助支持",
@@ -64,7 +70,19 @@
   },
   "music": {
     "enabled": true,
+    "tracks": [
+      {
+        "url": "assets/music-1a282df3cb3.mp3",
+        "title": "ocdt分区已上传服务器"
+      }
+    ],
     "url": "assets/music-1a282df3cb3.mp3",
-    "title": "背景音乐"
-  }
+    "title": "ocdt分区已上传服务器"
+  },
+  "logs": [
+    {
+      "t": 1797494340113,
+      "text": "修改背景音乐"
+    }
+  ]
 }
