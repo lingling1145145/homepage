@@ -60,7 +60,7 @@
     "expiresAt": 0,
     "closable": true
   },
-  "updatedAt": 1797494340113,
+  "updatedAt": 1797494789329,
   "sponsor": {
     "enabled": false,
     "title": "赞助支持",
@@ -84,5 +84,10 @@
       "t": 1797494340113,
       "text": "修改背景音乐"
     }
-  ]
+  ],
+  "verify": {
+    "enabled": true,
+    "title": "人机验证",
+    "desc": "拖动下方滑块，把拼图对准缺口"
+  }
 }
