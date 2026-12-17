@@ -19,6 +19,8 @@ jobs:
           SMTP_USER: ${{ secrets.MAIL_USERNAME }}
           SMTP_PASS: ${{ secrets.MAIL_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
+          LINGLIONG_STATS_SECRET: ${{ secrets.LINGLIONG_STATS_SECRET }}
+          REPORT_API_BASE: https://lingliong-auth.pages.dev
         run: python3 scripts/weekly_report.py
       - name: Build SEO files
         run: python3 scripts/build_seo.py
