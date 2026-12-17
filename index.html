@@ -98,6 +98,16 @@
   }
   .item + .item::before{content:"";position:absolute;left:70px;right:16px;top:0;height:1px;background:rgba(21,23,26,.06)}
   .item:active{background:var(--press)}
+  .item .ilink{display:flex;align-items:center;gap:14px;flex:1;min-width:0;color:inherit;text-decoration:none}
+  .item .ilink:active{opacity:.72}
+  .copybtn{
+    flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:999px;
+    border:1px solid rgba(21,23,26,.08);background:var(--bg);color:var(--ink2);
+    font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;
+    transition:transform .16s ease,background .16s ease;
+  }
+  .copybtn svg{width:14px;height:14px;display:block}
+  .copybtn:active{transform:scale(.94);background:var(--press)}
   .tile{
     width:42px;height:42px;flex:none;border-radius:14px;
     display:flex;align-items:center;justify-content:center;
@@ -152,6 +162,7 @@
   .dock a svg{width:21px;height:21px;display:block}
   .dock a:active{transform:scale(.93)}
   .dock a.on{background:#e7e9ec;color:#15171a}
+  .dock[hidden],.dock a[hidden]{display:none}
 
   /* 两页切换：轻推 + 淡入；列表项依次浮现 */
   .page{animation:none}
@@ -328,6 +339,7 @@
       background:rgba(30,33,38,.74);border-color:rgba(255,255,255,.09);
       box-shadow:0 10px 30px rgba(0,0,0,.42), 0 1px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06);
     }
+    .copybtn{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:#aab1bb}
     .dock a{color:#9aa1ab}
     .dock a.on{background:#2c3138;color:#f2f4f6}
     .empty .ec{background:rgba(46,196,90,.15);color:#6fdc90}
@@ -402,7 +414,7 @@
       <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </a>
   </section>
-  <p class="note">QQ 卡片需手机已安装 QQ 才能直接跳转；如果没反应，长按号码复制即可。</p>
+  <p class="note">QQ 卡片需手机已安装 QQ 才能直接跳转；如果没反应，点右侧「复制」按钮复制号码即可。</p>
 
   <div class="sec" id="download"><span class="st">应用下载</span><span class="sr">点击直接下载 APK</span></div>
   <section class="list" id="appList">
@@ -475,9 +487,9 @@
 </section>
 </main>
 
-<nav class="dock" aria-label="页面切换" role="tablist">
+<nav class="dock" aria-label="页面切换" role="tablist" hidden>
   <a href="#home" class="on" data-page="home" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M9.8 20v-5.4h4.4V20"/></svg><span>首页</span></a>
-  <a href="#resources" data-page="res" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg><span>资源</span></a>
+  <a href="#resources" data-page="res" role="tab" aria-selected="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg><span>资源</span></a>
 </nav>
 <button class="topbtn" id="topBtn" type="button" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg></button>
 <button class="musicbtn" id="musicBtn" type="button" aria-label="播放背景音乐" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
@@ -511,6 +523,7 @@
     var DOWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>';
     var CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
     var MIR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11a4 4 0 0 1 0 8H9"/><path d="M7 12l-3 3 3 3"/><path d="M4 17h9"/></svg>';
+    var COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>';
 
     function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function tile(icon, tone, fallback, img){
@@ -531,6 +544,8 @@
           var avUrl = '/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV);
           Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = avUrl; });
           Array.prototype.forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'), function(l){ l.href = avUrl; });
+          var ogImg = document.querySelector('meta[property="og:image"]');
+          if (ogImg) ogImg.setAttribute('content', location.origin + avUrl);
         }
       }
       var nt = document.getElementById('notice'), ntx = document.getElementById('noticeTxt');
@@ -538,10 +553,20 @@
       if (nt && ntx){ if (noticeTxt){ ntx.textContent = noticeTxt; nt.hidden = false; } else { nt.hidden = true; ntx.textContent = ''; } }
       if (SITE.links){
         document.getElementById('linkList').innerHTML = SITE.links.map(function(it){
+          var copyVal = '';
+          if (it.copy) copyVal = String(it.copy).trim();
+          else if (it.icon === 'qq' || it.icon === 'group'){
+            var mm = String(it.sub || '').match(/\d{5,}/) || String(it.href || '').match(/[?&]uin=(\d+)/);
+            if (mm) copyVal = mm[1] || mm[0];
+          }
+          var inner = tile(it.icon, it.tone, it.title) +
+            '<span class="txt"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(it.sub) + '</span></span>';
+          if (copyVal){
+            return '<div class="item"><a class="ilink" href="' + esc(it.href) + '"' + (it.blank ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>' +
+              '<button type="button" class="copybtn" data-copy="' + esc(copyVal) + '" data-label="' + esc(it.title) + '" aria-label="复制' + esc(it.title) + '号码">' + COPY_SVG + '<span>复制</span></button></div>';
+          }
           return '<a class="item" href="' + esc(it.href) + '"' + (it.blank ? ' target="_blank" rel="noopener"' : '') + '>' +
-            tile(it.icon, it.tone, it.title) +
-            '<span class="txt"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(it.sub) + '</span></span>' +
-            '<span class="chev">' + CHEV_SVG + '</span></a>';
+            inner + '<span class="chev">' + CHEV_SVG + '</span></a>';
         }).join('');
       }
       if (SITE.apps){
@@ -764,7 +789,7 @@
         if (!k || seen[k]) return; seen[k] = 1;
         if (Object.prototype.hasOwnProperty.call(dlCounts, k) || dlPending[k]) return;
         dlPending[k] = 1;
-        fetch('https://abacus.jasoncameron.dev/get/' + COUNT_NS + '/' + k, {cache:'no-store'})
+        fetchT('https://abacus.jasoncameron.dev/get/' + COUNT_NS + '/' + k, {cache:'no-store'}, 8000)
           .then(function(r){ if (r.status === 404) return 0; return r.ok ? r.json() : null; })
           .then(function(j){
             var v = typeof j === 'number' ? j : (j && typeof j.value === 'number' ? j.value : null);
@@ -784,6 +809,32 @@
       }catch(e){}
     }
 
+    function fetchT(url, opts, ms){
+      opts = Object.assign({}, opts || {});
+      if (typeof AbortController === 'undefined') return fetch(url, opts);
+      var ctl = new AbortController();
+      opts.signal = ctl.signal;
+      var timer = setTimeout(function(){ ctl.abort(); }, ms || 8000);
+      return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
+    }
+    function copyText(text, label){
+      function ok(){ toast('已复制' + (label ? ' ' + label : '') + '：' + text); }
+      function fail(){
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+          var done = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (done){ ok(); return; }
+        }catch(e){}
+        toast('复制失败，请长按号码手动复制');
+      }
+      if (navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(ok, fail);
+      } else fail();
+    }
     var toastTimer = null;
     function toast(msg){
       var t = document.getElementById('toast');
@@ -800,6 +851,11 @@
       var rcEl = document.getElementById('resCount'), sw = document.getElementById('resSearchWrap'), inp = document.getElementById('resSearch'), nomatch = document.getElementById('resNoMatch');
       var chipsEl = document.getElementById('resCats');
       var rs = (SITE && SITE.resources) || [];
+      var resTab = document.querySelector('.dock a[data-page="res"]');
+      var dock = document.querySelector('.dock');
+      if (dock) dock.hidden = !rs.length;
+      if (resTab) resTab.hidden = !rs.length;
+      if (!rs.length && cur === 'res') show('home', true);
       if (sw) sw.hidden = !rs.length;
       if (!rs.length){
         if (chipsEl){ chipsEl.hidden = true; chipsEl.innerHTML = ''; }
@@ -875,6 +931,8 @@
       t.addEventListener('click', function(e){ e.preventDefault(); show(t.getAttribute('data-page'), true); });
     });
     document.addEventListener('click', function(e){
+      var cp = e.target && e.target.closest ? e.target.closest('.copybtn[data-copy]') : null;
+      if (cp){ e.preventDefault(); e.stopPropagation(); copyText(cp.getAttribute('data-copy'), cp.getAttribute('data-label')); return; }
       var g = e.target && e.target.closest ? e.target.closest('[data-go]') : null;
       if (g){ e.preventDefault(); show(g.getAttribute('data-go') === 'res' ? 'res' : 'home', true); return; }
       var mir = e.target && e.target.closest ? e.target.closest('.mir[data-mir]') : null;
@@ -944,9 +1002,17 @@
       function p2(n){ return n < 10 ? '0' + n : '' + n; }
       return 'd-' + sh.getUTCFullYear() + p2(sh.getUTCMonth() + 1) + p2(sh.getUTCDate());
     }
+    function fetchT(url, opts, ms){
+      opts = Object.assign({}, opts || {});
+      if (typeof AbortController === 'undefined') return fetch(url, opts);
+      var ctl = new AbortController();
+      opts.signal = ctl.signal;
+      var timer = setTimeout(function(){ ctl.abort(); }, ms || 8000);
+      return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
+    }
     function hit(key){
-      return fetch('https://abacus.jasoncameron.dev/hit/' + NS + '/' + key, {cache:'no-store'})
-        .then(function(r){ return r.ok ? r.json() : null; })
+      return fetchT('https://abacus.jasoncameron.dev/hit/' + NS + '/' + key, {cache:'no-store'}, 8000)
+        .then(function(r){ return r && r.ok ? r.json() : null; })
         .then(function(j){ return j && typeof j.value === 'number' ? j.value : null; })
         .catch(function(){ return null; });
     }
@@ -968,7 +1034,7 @@
       Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){ animate(el, n); });
     }
     function fail(sel){
-      Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){ el.classList.remove('loading'); el.textContent = '—'; });
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){ el.classList.remove('loading'); el.textContent = '—'; el.title = '统计服务暂时不可用'; });
     }
     var tries = 0;
     function load(){
