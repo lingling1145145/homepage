@@ -11,6 +11,11 @@
     var dark = pref === 'dark' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   }catch(e){ document.documentElement.setAttribute('data-theme', 'light'); }
+  try{
+    var vPassed = sessionStorage.getItem('ll_human_verified_v1') === '1';
+    var vCfg = localStorage.getItem('ll_verify_cfg_v1');
+    if (!vPassed && vCfg !== '0') document.documentElement.classList.add('verify-pending');
+  }catch(e){ document.documentElement.classList.add('verify-pending'); }
 })();
 </script>
 <title>零零大人QWQ</title>
@@ -365,6 +370,41 @@
   .notice .nclose{flex:none;border:0;background:transparent;color:inherit;opacity:.65;font-size:18px;line-height:1;padding:0 2px;cursor:pointer}
   .notice .nclose:active{opacity:1}
 
+  /* 进站人机验证 */
+  html.verify-pending body{overflow:hidden}
+  .vgate{
+    position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:24px;
+    background:
+      radial-gradient(120% 46% at 50% -6%, rgba(46,196,90,.12) 0%, rgba(46,196,90,0) 70%),
+      radial-gradient(90% 34% at 100% 0%, rgba(44,116,240,.10) 0%, rgba(44,116,240,0) 60%),
+      var(--bg);
+    transition:opacity .28s ease, transform .28s ease;
+  }
+  html.verify-pending .vgate{display:flex}
+  .vgate.out{opacity:0;transform:scale(1.02);pointer-events:none}
+  .vcard{width:min(100%,360px);background:var(--card);border-radius:28px;padding:24px 20px 18px;border:1px solid rgba(21,23,26,.05);box-shadow:0 24px 60px rgba(20,24,30,.18),0 2px 6px rgba(20,24,30,.06);text-align:center}
+  .vlogo{width:54px;height:54px;border-radius:18px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(46,196,90,.18),rgba(44,116,240,.12));color:var(--green-ink)}
+  .vlogo svg{width:28px;height:28px}
+  .vcard h2{margin:0 0 6px;font-size:20px;font-weight:760;color:var(--ink)}
+  .vcard .vsub{margin:0 0 16px;font-size:13px;color:var(--ink2);line-height:1.6;min-height:20px}
+  .vpwrap{position:relative;border-radius:18px;overflow:hidden;background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  #verifyCanvas{display:block;width:100%;height:auto;aspect-ratio:5/2}
+  .vrefresh{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(15,18,24,.52);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .vrefresh svg{width:15px;height:15px}
+  .vrefresh:active{transform:scale(.9)}
+  .vtrack{position:relative;height:46px;margin-top:12px;border-radius:999px;background:var(--press);overflow:hidden;user-select:none;-webkit-user-select:none}
+  .vtrack .vfill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(46,196,90,.2),rgba(46,196,90,.42))}
+  .vtrack .vhint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink2);pointer-events:none}
+  .vthumb{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:0 4px 12px rgba(20,24,30,.18),0 0 0 1px rgba(21,23,26,.05);display:flex;align-items:center;justify-content:center;color:var(--green);cursor:grab;touch-action:none;z-index:2}
+  .vthumb:active{cursor:grabbing}
+  .vthumb svg{width:18px;height:18px}
+  .vtrack.ok .vthumb{background:#2ec45a;color:#fff;cursor:default}
+  .vtrack.ok .vhint{color:#1d6b37;font-weight:700}
+  .vtrack.bad{animation:vshake .3s}
+  .vfoot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--ink3)}
+  .vfoot svg{width:13px;height:13px}
+  @keyframes vshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
   /* 深色模式：手动切换 / 跟随系统 */
   html[data-theme="dark"]{
       --bg:#0f1114; --card:#1a1d21; --ink:#eef0f2; --ink2:#a3a9b2; --ink3:#6f7680;
@@ -419,6 +459,17 @@
     html[data-theme="dark"] .fsheet .fh button{background:#2a2f36;color:var(--ink)}
     html[data-theme="dark"] .fline{background:rgba(255,255,255,.07)}
     html[data-theme="dark"] .fline .fg{color:#8fe0a8}
+  html[data-theme="dark"] .vgate{
+      background:
+        radial-gradient(120% 46% at 50% -6%, rgba(46,196,90,.11) 0%, rgba(46,196,90,0) 70%),
+        radial-gradient(90% 34% at 100% 0%, rgba(44,116,240,.10) 0%, rgba(44,116,240,0) 60%),
+        var(--bg);
+    }
+  html[data-theme="dark"] .vcard{background:#1a1d21;border-color:rgba(255,255,255,.07);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  html[data-theme="dark"] .vlogo{background:linear-gradient(145deg,rgba(46,196,90,.2),rgba(44,116,240,.14));color:#8fe0a8}
+  html[data-theme="dark"] .vthumb{background:#2c3138;color:#8fe0a8;box-shadow:0 4px 12px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
+  html[data-theme="dark"] .vtrack.ok .vthumb{background:#2ec45a;color:#fff}
+  html[data-theme="dark"] .vtrack.ok .vhint{color:#8fe0a8}
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
     html{scroll-behavior:auto}
@@ -426,6 +477,23 @@
 </style>
 </head>
 <body>
+<div class="vgate" id="verifyGate">
+  <div class="vcard" role="dialog" aria-modal="true" aria-label="人机验证">
+    <div class="vlogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.2c0 4.3-2.9 8.1-7 9.8-4.1-1.7-7-5.5-7-9.8V6l7-3Z"/><path d="M8.7 12.2l2.2 2.2 4.4-4.5"/></svg></div>
+    <h2 id="verifyTitle">人机验证</h2>
+    <p class="vsub" id="verifyDesc">拖动下方滑块，把拼图对准缺口</p>
+    <div class="vpwrap">
+      <canvas id="verifyCanvas" width="600" height="240" aria-label="滑块拼图验证"></canvas>
+      <button type="button" class="vrefresh" id="verifyRefresh" aria-label="换一张验证图" title="换一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-3.5"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 3.5"/><path d="M20 20v-4h-4"/></svg></button>
+    </div>
+    <div class="vtrack" id="verifyTrack">
+      <div class="vfill" id="verifyFill"></div>
+      <div class="vthumb" id="verifyThumb" role="slider" tabindex="0" aria-label="拖动滑块对准缺口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <span class="vhint" id="verifyHint">向右拖动滑块</span>
+    </div>
+    <div class="vfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>本地人机验证 · 本次访问只需通过一次</div>
+  </div>
+</div>
 
 <main>
 <section class="page" id="page-home">
@@ -600,8 +668,18 @@
       return '<span class="tile ' + esc(tone || 'teal') + '"><span class="zi">' + esc(ch) + '</span></span>';
     }
 
+    function applyVerifyConfig(){
+      var v = SITE && SITE.verify;
+      if (!v || typeof v !== 'object') return;
+      try{ localStorage.setItem('ll_verify_cfg_v1', v.enabled === false ? '0' : '1'); }catch(e){}
+      if (v.enabled === false){ document.documentElement.classList.remove('verify-pending'); return; }
+      var vt = document.getElementById('verifyTitle'), vd = document.getElementById('verifyDesc');
+      if (vt && v.title) vt.textContent = String(v.title).slice(0, 20);
+      if (vd && v.desc) vd.textContent = String(v.desc).slice(0, 60);
+    }
     function render(){
       if (!SITE) return;
+      applyVerifyConfig();
       if (SITE.profile){
         var n = document.getElementById('siteName'), sb = document.getElementById('siteSub');
         if (n && SITE.profile.name) n.textContent = SITE.profile.name;
@@ -1115,6 +1193,177 @@
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){ if(j && typeof j === 'object'){ SITE = j; render(); } })
       .catch(function(){});
+
+    /* ---------- 进站人机验证 ---------- */
+    (function(){
+      var root = document.documentElement;
+      if (!root.classList.contains('verify-pending')) return;
+      var gate = document.getElementById('verifyGate'); if (!gate) return;
+      var canvas = document.getElementById('verifyCanvas'), ctx = canvas.getContext('2d');
+      var track = document.getElementById('verifyTrack'), thumb = document.getElementById('verifyThumb');
+      var fill = document.getElementById('verifyFill'), hint = document.getElementById('verifyHint');
+      var refresh = document.getElementById('verifyRefresh');
+      var W = 600, H = 240, S = 82, KR = 14, PAD = 12, START_X = 8;
+      var maxPieceX = W - S - KR - PAD;
+      var targetRatio = 0.5, progress = 0, solved = false, dragging = false;
+      var baseCanvas = document.createElement('canvas'); baseCanvas.width = W; baseCanvas.height = H;
+      var bctx = baseCanvas.getContext('2d');
+      function tracePiece(c, x, y){
+        var r = S * 0.16;
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + S - r, y);
+        c.quadraticCurveTo(x + S, y, x + S, y + r);
+        c.lineTo(x + S, y + 0.5 * S - KR);
+        c.arc(x + S, y + 0.5 * S, KR, -Math.PI / 2, Math.PI / 2, false);
+        c.lineTo(x + S, y + S - r);
+        c.quadraticCurveTo(x + S, y + S, x + S - r, y + S);
+        c.lineTo(x + r, y + S);
+        c.quadraticCurveTo(x, y + S, x, y + S - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+      function rand(a, b){ return a + Math.random() * (b - a); }
+      function buildScene(){
+        var pals = [
+          ['#0f2027', '#203a43', '#2c5364'],
+          ['#1d2b64', '#2f6f5e', '#8fbf6a'],
+          ['#1f1c2c', '#4a2c6b', '#2ec45a'],
+          ['#0b2545', '#134074', '#3aa0a8'],
+          ['#17302b', '#275b46', '#6fcf7c']
+        ];
+        var pal = pals[Math.floor(Math.random() * pals.length)];
+        var g = bctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, pal[0]); g.addColorStop(0.55, pal[1]); g.addColorStop(1, pal[2]);
+        bctx.fillStyle = g; bctx.fillRect(0, 0, W, H);
+        for (var i = 0; i < 7; i++){
+          var cx = rand(0, W), cy = rand(0, H), rr = rand(40, 120);
+          var rg = bctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+          var col = i % 2 ? 'rgba(255,255,255,' + rand(.05, .16) + ')' : 'rgba(46,196,90,' + rand(.08, .22) + ')';
+          rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+          bctx.fillStyle = rg; bctx.beginPath(); bctx.arc(cx, cy, rr, 0, Math.PI * 2); bctx.fill();
+        }
+        bctx.globalAlpha = 0.16;
+        bctx.strokeStyle = '#ffffff'; bctx.lineWidth = 2;
+        for (var k = 0; k < 4; k++){
+          bctx.beginPath();
+          var yy = rand(20, H - 20);
+          bctx.moveTo(-20, yy);
+          bctx.bezierCurveTo(W * .3, yy + rand(-60, 60), W * .7, yy + rand(-60, 60), W + 20, yy + rand(-40, 40));
+          bctx.stroke();
+        }
+        bctx.globalAlpha = 0.18; bctx.fillStyle = '#ffffff';
+        for (var x = 18; x < W; x += 34){
+          for (var y = 18; y < H; y += 34){
+            bctx.beginPath(); bctx.arc(x + rand(-3, 3), y + rand(-3, 3), rand(.8, 1.8), 0, Math.PI * 2); bctx.fill();
+          }
+        }
+        bctx.globalAlpha = 1;
+      }
+      function newChallenge(){
+        solved = false; dragging = false;
+        track.classList.remove('ok', 'bad');
+        hint.textContent = '向右拖动滑块';
+        thumb.style.cursor = '';
+        var gapY = Math.floor(rand(28, H - S - 32));
+        targetRatio = rand(0.35, 0.9);
+        var gapX = START_X + targetRatio * (maxPieceX - START_X);
+        gate._gapX = gapX; gate._gapY = gapY;
+        buildScene();
+        setProgress(0);
+      }
+      function maxTravel(){ return Math.max(1, track.clientWidth - thumb.offsetWidth); }
+      function setProgress(r){
+        progress = Math.max(0, Math.min(1, r));
+        thumb.style.transform = 'translateX(' + (progress * maxTravel()) + 'px)';
+        fill.style.width = (progress * 100) + '%';
+        draw(gate._gapY || 60, gate._gapX || 300);
+      }
+      function draw(gapY, gapX){
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(baseCanvas, 0, 0);
+        // 缺口
+        tracePiece(ctx, gapX, gapY);
+        ctx.save();
+        ctx.fillStyle = 'rgba(4,8,12,.58)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.setLineDash([9, 7]);
+        ctx.strokeStyle = solved ? 'rgba(52,207,98,.95)' : 'rgba(255,255,255,.86)';
+        ctx.stroke();
+        ctx.restore();
+        // 拼图块
+        var px = START_X + progress * (maxPieceX - START_X);
+        if (solved) px = gapX;
+        tracePiece(ctx, px, gapY);
+        ctx.save();
+        ctx.globalAlpha = solved ? 0.35 : 0.30;
+        ctx.fillStyle = solved ? '#34cf62' : '#ffffff';
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = solved ? '#34cf62' : '#ffffff';
+        ctx.shadowColor = solved ? 'rgba(52,207,98,.65)' : 'rgba(0,0,0,.45)';
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.restore();
+      }
+      function succeed(){
+        solved = true; dragging = false;
+        track.classList.remove('bad'); track.classList.add('ok');
+        hint.textContent = '验证通过 ✓';
+        setProgress(targetRatio);
+        setTimeout(function(){
+          try{ sessionStorage.setItem('ll_human_verified_v1', '1'); }catch(e){}
+          gate.classList.add('out');
+          setTimeout(function(){ root.classList.remove('verify-pending'); }, 300);
+        }, 420);
+      }
+      function fail(){
+        track.classList.add('bad');
+        setTimeout(function(){ track.classList.remove('bad'); }, 320);
+        hint.textContent = '没对准，再试一次';
+        setProgress(0);
+      }
+      thumb.addEventListener('pointerdown', function(e){
+        if (solved) return;
+        dragging = true;
+        startX = e.clientX - progress * maxTravel();
+        try{ thumb.setPointerCapture(e.pointerId); }catch(err){}
+        e.preventDefault();
+      });
+      var startX = 0;
+      thumb.addEventListener('pointermove', function(e){
+        if (!dragging || solved) return;
+        setProgress((e.clientX - startX) / maxTravel());
+      });
+      function endDrag(e){
+        if (!dragging) return;
+        dragging = false;
+        try{ thumb.releasePointerCapture(e.pointerId); }catch(err){}
+        if (Math.abs(progress - targetRatio) <= 0.055) succeed(); else fail();
+      }
+      thumb.addEventListener('pointerup', endDrag);
+      thumb.addEventListener('pointercancel', endDrag);
+      thumb.addEventListener('keydown', function(e){
+        if (solved) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+          e.preventDefault();
+          setProgress(progress + (e.key === 'ArrowRight' ? 0.04 : -0.04));
+          hint.textContent = '向右拖动滑块';
+        } else if (e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          if (Math.abs(progress - targetRatio) <= 0.055) succeed(); else fail();
+        }
+      });
+      refresh.addEventListener('click', function(){
+        if (solved) return;
+        newChallenge();
+      });
+      newChallenge();
+    })();
 
     /* ---------- 手动深浅色切换 ---------- */
     (function(){
