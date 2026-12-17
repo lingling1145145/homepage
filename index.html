@@ -1238,6 +1238,7 @@
         }).catch(function(e){
           clearTimeout(timer);
           if (e && e.name === 'AbortError') reject(new Error('请求超时，请检查网络后重试'));
+          else if (e && (e.name === 'TypeError' || /fetch|network|load failed/i.test(String(e.message || '')))) reject(new Error('验证服务连接失败，请检查网络后重试'));
           else reject(e || new Error('验证服务暂时不可用'));
         });
       });
