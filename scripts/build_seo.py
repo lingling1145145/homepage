@@ -3,6 +3,7 @@
 import datetime
 import json
 import os
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_PATH = os.path.join(ROOT, 'data', 'site.json')
@@ -10,9 +11,24 @@ DOMAIN = 'https://lingliong.loc.cc'
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 
 
-def main():
+def load_site():
+    base = os.environ.get('REPORT_API_BASE', 'https://lingliong-auth.pages.dev').rstrip('/')
+    secret = os.environ.get('LINGLIONG_STATS_SECRET', '').strip()
+    if secret:
+        try:
+            req = urllib.request.Request(base + '/api/_report/site', headers={'User-Agent': 'lingliong-seo/1.0', 'X-Stats-Secret': secret})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                j = json.loads(r.read().decode('utf-8'))
+            if isinstance(j, dict) and j.get('profile'):
+                return j
+        except Exception:  # noqa: BLE001
+            pass
     with open(SITE_PATH, encoding='utf-8') as f:
-        site = json.load(f)
+        return json.load(f)
+
+
+def main():
+    site = load_site()
     stamps = [site.get('updatedAt') or 0]
     for key in ('resources', 'apps'):
         for it in site.get(key) or []:
