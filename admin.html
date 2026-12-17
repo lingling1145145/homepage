@@ -207,6 +207,23 @@
   .toast .tact{margin-left:10px;border:none;background:rgba(46,196,90,.22);color:#7ef0a0;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
 
   /* 深色模式：跟随系统 */
+  .inline-add{display:flex;gap:8px;align-items:center}
+  .inline-add .inp{flex:1;min-width:0}
+  .inline-add .btn{flex:none}
+  .bgmlist{display:flex;flex-direction:column;gap:8px}
+  .bgmtrack{display:flex;align-items:center;gap:8px;background:#f7f8f9;border-radius:16px;padding:10px 10px 10px 12px}
+  .bgmtrack .bgi{flex:1;min-width:0}
+  .bgmtrack .bgt{width:100%;border:none;background:transparent;font-size:14px;font-weight:600;outline:none;padding:0;text-overflow:ellipsis}
+  .bgmtrack .bgs{font-size:11.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+  .bgmtrack .bga{display:flex;gap:5px;flex:none}
+  .bgmtrack .bga button{border:none;background:#eceef1;width:30px;height:30px;border-radius:50%;font-size:12px;padding:0;display:flex;align-items:center;justify-content:center}
+  .bgmtrack .bga button.play{background:rgba(46,196,90,.16);color:#1d6b37}
+  .bgmtrack .bga button.del{background:var(--red-soft);color:#c62828}
+  .bgmtrack .bga button:disabled{opacity:.3}
+  .logitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .logitem:last-child{border-bottom:none}
+  .logitem .lt{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .logitem .ld{color:var(--ink3);font-size:12px;flex:none}
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#0f1114; --card:#1a1d21; --ink:#eef0f2; --ink2:#a3a9b2; --ink3:#6f7680;
@@ -255,7 +272,11 @@
     .iconpick button.on{background:rgba(46,196,90,.18);color:#8fe0a8}
     .iconpick .it{background:#1a1d21}
     .apkhint.err,.badlist li b{color:#ff8d91}
-  }
+      .bgmtrack{background:#24282e}
+    .bgmtrack .bga button{background:#2f343b}
+    .bgmtrack .bga button.play{background:rgba(46,196,90,.18);color:#8fe0a8}
+    .bgmtrack .bga button.del{background:rgba(229,72,77,.18);color:#ff8d91}
+}
 </style>
 </head>
 <body>
@@ -332,6 +353,11 @@
           <button class="btn ghost small" id="weeklyRefresh">刷新</button>
           <button class="btn small" id="weeklyRun">立即生成周报</button>
         </div>
+      </div>
+      <div class="card">
+        <h2>最近操作记录</h2>
+        <p class="desc">自动记录最近 30 次保存操作（修改了什么、什么时间），保存在站点数据中，换设备也能看到。</p>
+        <div id="opLog"><div class="emptyline">暂无操作记录</div></div>
       </div>
     </div>
 
@@ -426,18 +452,22 @@
       </div>
       <div class="card">
         <h2>背景音乐</h2>
-        <p class="desc">可上传本地音频文件（mp3 / m4a / ogg / wav，≤ 20MB），也可填写外链直链；开启后网站右下角会出现圆形音乐开关按钮，默认关闭，访客点击后才播放。</p>
-        <label class="sw"><input type="checkbox" id="bgmEnabled"> 启用背景音乐开关</label>
-        <div class="field"><label>上传音乐文件<span class="tip">mp3 / m4a / ogg / wav，≤ 20MB</span></label><div class="filebox"><input type="file" id="bgmFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac"><div class="apkhint" id="bgmFileHint"></div></div></div>
-        <div class="field"><label>音乐文件地址<span class="tip">选填；可填 http(s) 直链，上传文件后会自动填入</span></label><input class="inp" id="bgmUrl" placeholder="https://example.com/music.mp3"></div>
+        <p class="desc">可上传多首本地音频（mp3 / m4a / aac / ogg / wav / flac，单个 ≤ 20MB），也可添加外链直链。前台右下角圆形按钮打开播放器，可切上一首 / 下一首、调音量；访客默认关闭，点击后播放，自动记住上次曲目和音量。</p>
+        <label class="sw"><input type="checkbox" id="bgmEnabled"> 启用背景音乐</label>
+        <div class="field"><label>添加音乐文件<span class="tip">支持一次多选；上传到仓库 assets/ 目录</span></label><div class="filebox"><input type="file" id="bgmFile" multiple accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac"><div class="apkhint" id="bgmFileHint"></div></div></div>
+        <div class="field"><label>添加音乐地址<span class="tip">填 http(s) 直链后点右侧「添加」</span></label><div class="inline-add"><input class="inp" id="bgmUrl" placeholder="https://example.com/music.mp3"><button type="button" class="btn small" id="addBgmUrl">添加</button></div></div>
+        <div class="field"><label>播放列表<span class="tip">点标题可直接改名；用 ↑ ↓ 排序</span></label><div class="bgmlist" id="bgmTrackList"><div class="emptyline">暂无音乐</div></div></div>
         <audio id="bgmPrev" controls preload="none" style="width:100%;margin:0 0 12px;display:none"></audio>
-        <div class="field"><label>音乐名称<span class="tip">选填，用于按钮提示</span></label><input class="inp" id="bgmTitle" placeholder="背景音乐" maxlength="40"></div>
         <button class="btn block" id="saveBgm">保存音乐设置</button>
       </div>
       <div class="card">
         <h2>首页公告</h2>
-        <p class="desc">显示在网站首页标题下方的一条公告，留空则不显示。</p>
+        <p class="desc">显示在网站首页标题下方；留空则不显示。可设置点击跳转链接、自动过期时间和访客是否可关闭。</p>
         <div class="field"><textarea class="inp" id="siteNotice" placeholder="例如：新资源已上传，欢迎下载体验～" maxlength="300"></textarea></div>
+        <div class="field"><label>点击跳转链接<span class="tip">选填，支持 https:// 或 / 站内路径</span></label><input class="inp" id="noticeUrl" placeholder="https://…"></div>
+        <div class="field"><label>链接文字<span class="tip">选填，默认显示「查看详情」</span></label><input class="inp" id="noticeLinkText" maxlength="20" placeholder="查看详情"></div>
+        <div class="field"><label>有效期至<span class="tip">选填，到时间后公告自动隐藏（按你设备本地时间）</span></label><input class="inp" id="noticeExp" type="datetime-local"></div>
+        <label class="sw"><input type="checkbox" id="noticeClosable" checked> 允许访客关闭公告</label>
         <button class="btn block" id="saveNotice">保存公告</button>
       </div>
       <div class="card">
@@ -489,8 +519,11 @@
       {title:'QQ 群号', sub:'528806268 · 点击加群', href:'mqqapi://card/show_pslcard?src_type=internal&version=1&uin=528806268&card_type=group&source=free_quda', icon:'group', tone:'orange'},
       {title:'酷安', sub:'41876216 · 点击跳转', href:'https://www.coolapk.com/u/41876216', icon:'酷', tone:'green', blank:true}
     ],
-    apps:[], resources:[], notice:'',
-    sponsor:{enabled:false, title:'赞助支持', desc:'感谢你的支持，请我喝杯奶茶～', img:'', url:''}
+    apps:[], resources:[],
+    notice:{text:'', url:'', linkText:'', expiresAt:0, closable:true},
+    sponsor:{enabled:false, title:'赞助支持', desc:'感谢你的支持，请我喝杯奶茶～', img:'', url:''},
+    music:{enabled:false, url:'', title:'背景音乐', tracks:[]},
+    logs:[]
   };
   var CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''};
   var SITE = null, SITE_SHA = null;
@@ -837,9 +870,23 @@
       if(!SITE.links) SITE.links = [];
       if(!SITE.apps) SITE.apps = [];
       if(!SITE.resources) SITE.resources = [];
-      if(typeof SITE.notice !== 'string') SITE.notice = '';
+      if(typeof SITE.notice === 'string') SITE.notice = {text:SITE.notice, url:'', linkText:'', expiresAt:0, closable:true};
+      else if(!SITE.notice || typeof SITE.notice !== 'object' || Array.isArray(SITE.notice)) SITE.notice = {text:'', url:'', linkText:'', expiresAt:0, closable:true};
+      else {
+        if(typeof SITE.notice.text !== 'string') SITE.notice.text = '';
+        if(typeof SITE.notice.url !== 'string') SITE.notice.url = '';
+        if(typeof SITE.notice.linkText !== 'string') SITE.notice.linkText = '';
+        SITE.notice.expiresAt = Number(SITE.notice.expiresAt || 0) || 0;
+        if(typeof SITE.notice.closable !== 'boolean') SITE.notice.closable = true;
+      }
       if(!SITE.sponsor || typeof SITE.sponsor !== 'object' || Array.isArray(SITE.sponsor)) SITE.sponsor = {enabled:false, title:'赞助支持', desc:'', img:'', url:''};
-      if(!SITE.music || typeof SITE.music !== 'object' || Array.isArray(SITE.music)) SITE.music = {enabled:false, url:'', title:'背景音乐'};
+      if(!SITE.music || typeof SITE.music !== 'object' || Array.isArray(SITE.music)) SITE.music = {enabled:false, url:'', title:'背景音乐', tracks:[]};
+      if(!Array.isArray(SITE.music.tracks)){
+        SITE.music.tracks = SITE.music.url ? [{url:SITE.music.url, title:SITE.music.title || '背景音乐'}] : [];
+      } else {
+        SITE.music.tracks = SITE.music.tracks.filter(function(t){ return t && t.url; }).map(function(t){ return {url:String(t.url), title:String(t.title || '背景音乐')}; });
+      }
+      if(!Array.isArray(SITE.logs)) SITE.logs = [];
     }).catch(function(e){
       if(/404/.test(e.message)){
         SITE = JSON.parse(JSON.stringify(DEFAULT_SITE)); SITE_SHA = null;
@@ -848,13 +895,31 @@
       throw e;
     });
   }
+  function logTextFor(msg){
+    var m = String(msg || '').trim();
+    var fixed = {'Update profile':'修改站点信息', 'Update notice':'修改首页公告', 'Update sponsor':'修改赞助设置', 'Update music':'修改背景音乐', 'Update avatar version':'更换站点头像', '初始化站点数据':'初始化站点数据'};
+    if(fixed[m]) return fixed[m];
+    var kinds = {resources:'资源', apps:'应用', links:'联系方式', site:'站点信息'};
+    var mm;
+    if((mm = m.match(/^Add (\w+)/))) return '添加' + (kinds[mm[1]] || mm[1]);
+    if((mm = m.match(/^Edit (\w+)/))) return '编辑' + (kinds[mm[1]] || mm[1]);
+    if((mm = m.match(/^Delete (\w+)/))) return '删除' + (kinds[mm[1]] || mm[1]);
+    if((mm = m.match(/^Undo delete (\w+)/))) return '撤销删除' + (kinds[mm[1]] || mm[1]);
+    if((mm = m.match(/^Reorder (\w+)/))) return '调整' + (kinds[mm[1]] || mm[1]) + '顺序';
+    if((mm = m.match(/^Batch (\w+) (\w+)/))) return '批量修改' + (kinds[mm[2]] || mm[2]) + ((mm[1] === 'tone') ? '颜色' : (mm[1] === 'category' ? '分类' : ''));
+    return m || '修改站点数据';
+  }
   function saveSite(msg){
     SITE.updatedAt = Date.now();
+    if(!Array.isArray(SITE.logs)) SITE.logs = [];
+    SITE.logs.unshift({t:Date.now(), text:logTextFor(msg)});
+    if(SITE.logs.length > 30) SITE.logs.length = 30;
     var body = {message: msg || 'Update site data', content: b64utf8(JSON.stringify(SITE, null, 2) + '\n'), branch: CFG.branch};
     if(SITE_SHA) body.sha = SITE_SHA;
     return gh('PUT', 'contents/data/site.json', body).then(function(r){
       SITE_SHA = r.content.sha;
       markSync();
+      renderOpLog();
       toast('已保存 ✓ 约 30～60 秒后网站生效');
       if(r.commit && r.commit.sha) trackDeploy(r.commit.sha);
     }).catch(function(e){
@@ -1114,7 +1179,12 @@
     renderSync();
     $('pfName').value = SITE.profile.name || '';
     $('pfSub').value = SITE.profile.sub || '';
-    $('siteNotice').value = SITE.notice || '';
+    var no = (SITE.notice && typeof SITE.notice === 'object') ? SITE.notice : {text:(SITE.notice || ''), url:'', linkText:'', expiresAt:0, closable:true};
+    $('siteNotice').value = no.text || '';
+    $('noticeUrl').value = no.url || '';
+    $('noticeLinkText').value = no.linkText || '';
+    $('noticeClosable').checked = no.closable !== false;
+    $('noticeExp').value = fmtLocalInput(no.expiresAt);
     var sp = SITE.sponsor || {};
     $('spEnabled').checked = !!sp.enabled;
     $('spTitle').value = sp.title || '赞助支持';
@@ -1124,10 +1194,9 @@
     $('spFile').value = ''; $('spFileHint').textContent = '';
     var bgm = SITE.music || {};
     $('bgmEnabled').checked = !!bgm.enabled;
-    $('bgmUrl').value = bgm.url || '';
-    $('bgmTitle').value = bgm.title || '';
+    $('bgmUrl').value = '';
     $('bgmFile').value = ''; $('bgmFileHint').textContent = '';
-    syncBgmPrev(bgm.url || '');
+    initBgmDraft();
     var pl = $('pagesLink'); if(pl) pl.href = 'https://github.com/' + CFG.owner + '/' + CFG.repo + '/settings/pages';
     var avUrl = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
     Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = avUrl; });
@@ -1182,6 +1251,15 @@
     $('linkList').hidden = lk.length === 0; $('linkEmpty').hidden = lk.length > 0;
     $('linkList').innerHTML = lk.map(function(l, i){ return rowFor('links', l, i, lk.length); }).join('');
     updateListBars();
+    renderOpLog();
+  }
+  function renderOpLog(){
+    var box = $('opLog'); if(!box) return;
+    var logs = (SITE && Array.isArray(SITE.logs)) ? SITE.logs : [];
+    if(!logs.length){ box.innerHTML = '<div class="emptyline">暂无操作记录</div>'; return; }
+    box.innerHTML = logs.slice(0, 30).map(function(l){
+      return '<div class="logitem"><span class="lt">' + esc(l.text || '修改站点数据') + '</span><span class="ld">' + esc(fmtDT(l.t || 0)) + '</span></div>';
+    }).join('');
   }
   function updateListBars(){
     ['resources', 'apps', 'links'].forEach(function(key){
@@ -1632,8 +1710,25 @@
   });
 
   // 首页公告保存
+  function fmtLocalInput(ts){
+    if(!ts) return '';
+    var d = new Date(Number(ts)); if(isNaN(d.getTime())) return '';
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
   $('saveNotice').addEventListener('click', function(){
-    SITE.notice = $('siteNotice').value.trim();
+    var url = $('noticeUrl').value.trim();
+    if(url && !/^(https?:\/\/|\/)/i.test(url)) return alert('公告链接需要以 http(s):// 或 / 开头');
+    var expVal = $('noticeExp').value;
+    var exp = expVal ? new Date(expVal).getTime() : 0;
+    if(expVal && !isFinite(exp)) return alert('有效期时间格式不正确');
+    SITE.notice = {
+      text: $('siteNotice').value.trim(),
+      url: url,
+      linkText: $('noticeLinkText').value.trim(),
+      expiresAt: exp,
+      closable: $('noticeClosable').checked
+    };
     toast('<span class="spin"></span>正在保存…', true);
     saveSite('Update notice').then(function(){ renderAll(); }).catch(function(err){ hideToast(); alert(err.message); resync(); });
   });
@@ -1670,61 +1765,159 @@
     }).catch(function(err){ hideToast(); btn.disabled = false; btn.style.opacity = 1; alert(err.message || String(err)); });
   });
 
-  // 背景音乐设置（支持上传音频或填写外链）
+  // 背景音乐设置（多曲目播放列表，支持上传/外链/排序/删除）
   function validBgmUrl(u){ return /^(https?:\/\/|\/|assets\/|downloads\/)/i.test(String(u || '').trim()); }
+  var bgmDraft = [], bgmObjUrls = [], bgmPrevUrl = '';
+  function bgmCleanupObjs(){
+    bgmObjUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
+    bgmObjUrls = [];
+  }
+  function initBgmDraft(){
+    bgmCleanupObjs();
+    var m = SITE.music || {};
+    bgmDraft = (Array.isArray(m.tracks) ? m.tracks : []).filter(function(t){ return t && validBgmUrl(t.url); }).map(function(t){
+      return {url:String(t.url).trim(), title:String(t.title || '背景音乐').slice(0, 40) || '背景音乐', file:null};
+    });
+    bgmPrevUrl = '';
+    syncBgmPrev('');
+    renderBgmDraft();
+  }
+  function shortBgmUrl(u){
+    var s = String(u || '');
+    if(/^blob:/i.test(s)) return '本地待上传文件';
+    return s.length > 46 ? s.slice(0, 43) + '…' : s;
+  }
+  function renderBgmDraft(){
+    var box = $('bgmTrackList'); if(!box) return;
+    if(!bgmDraft.length){ box.innerHTML = '<div class="emptyline">暂无音乐，请先添加文件或外链</div>'; return; }
+    box.innerHTML = bgmDraft.map(function(t, i){
+      return '<div class="bgmtrack" data-i="' + i + '">' +
+        '<div class="bgi"><input class="bgt" value="' + esc(t.title || '') + '" maxlength="40" placeholder="音乐名称" aria-label="音乐名称"><div class="bgs">' + esc(shortBgmUrl(t.url)) + (t.file ? (' · ' + esc(fmtSize(t.file.size))) : '') + '</div></div>' +
+        '<div class="bga">' +
+          '<button type="button" class="play" data-act="play" data-i="' + i + '" title="试听">▶</button>' +
+          '<button type="button" data-act="up" data-i="' + i + '" title="上移"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-act="down" data-i="' + i + '" title="下移"' + (i === bgmDraft.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="del" data-act="del" data-i="' + i + '" title="删除">×</button>' +
+        '</div></div>';
+    }).join('');
+  }
   function syncBgmPrev(url){
     var a = $('bgmPrev'); if(!a) return;
     var u = String(url || '').trim();
     if(u && validBgmUrl(u)){
+      bgmPrevUrl = u;
       if(a.getAttribute('src') !== u){ a.src = u; }
       a.style.display = 'block';
     } else {
-      a.removeAttribute('src');
+      bgmPrevUrl = '';
+      a.pause(); a.removeAttribute('src');
       try{ a.load(); }catch(e){}
       a.style.display = 'none';
     }
   }
-  var bgmObjUrl = null;
-  $('bgmFile').addEventListener('change', function(){
-    var f = this.files[0], h = $('bgmFileHint');
-    if(bgmObjUrl){ URL.revokeObjectURL(bgmObjUrl); bgmObjUrl = null; }
-    if(!f){ h.className = 'apkhint'; h.textContent = ''; syncBgmPrev($('bgmUrl').value); return; }
-    var extOk = /\.(mp3|m4a|aac|ogg|oga|wav|flac)$/i.test(f.name || '');
-    var typeOk = /^audio\//i.test(f.type || '');
-    if(!extOk && !typeOk){ h.className = 'apkhint err'; h.textContent = '请选择音频文件（mp3 / m4a / ogg / wav）'; this.value = ''; return; }
-    if(f.size > 20 * 1024 * 1024){ h.className = 'apkhint err'; h.textContent = '音频超过 20MB，请压缩后再上传'; this.value = ''; return; }
-    h.className = 'apkhint';
-    h.textContent = '已选择：' + f.name + '（' + fmtSize(f.size) + '）';
-    bgmObjUrl = URL.createObjectURL(f);
-    var a = $('bgmPrev'); if(a){ a.src = bgmObjUrl; a.style.display = 'block'; }
+  $('bgmTrackList').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]'); if(!btn) return;
+    var i = parseInt(btn.getAttribute('data-i'), 10), act = btn.getAttribute('data-act');
+    if(isNaN(i) || !bgmDraft[i]) return;
+    if(act === 'play'){
+      var a = $('bgmPrev');
+      if(bgmPrevUrl === bgmDraft[i].url && !a.paused){ a.pause(); return; }
+      syncBgmPrev(bgmDraft[i].url);
+      var pr = a.play(); if(pr && pr.catch) pr.catch(function(){ toast('试听失败：文件无法播放'); });
+    } else if(act === 'up' && i > 0){
+      var tmp = bgmDraft[i - 1]; bgmDraft[i - 1] = bgmDraft[i]; bgmDraft[i] = tmp; renderBgmDraft();
+    } else if(act === 'down' && i < bgmDraft.length - 1){
+      var tmp2 = bgmDraft[i + 1]; bgmDraft[i + 1] = bgmDraft[i]; bgmDraft[i] = tmp2; renderBgmDraft();
+    } else if(act === 'del'){
+      var removed = bgmDraft.splice(i, 1)[0];
+      if(removed && removed.file && bgmObjUrls.indexOf(removed.url) !== -1){
+        try{ URL.revokeObjectURL(removed.url); }catch(err){}
+        bgmObjUrls.splice(bgmObjUrls.indexOf(removed.url), 1);
+      }
+      if(bgmPrevUrl === (removed && removed.url)) syncBgmPrev('');
+      renderBgmDraft();
+    }
   });
-  $('bgmUrl').addEventListener('change', function(){ if(!$('bgmFile').files[0]) syncBgmPrev(this.value); });
+  $('bgmTrackList').addEventListener('input', function(e){
+    if(!e.target.classList.contains('bgt')) return;
+    var row = e.target.closest('.bgmtrack'); if(!row) return;
+    var i = parseInt(row.getAttribute('data-i'), 10);
+    if(bgmDraft[i]) bgmDraft[i].title = e.target.value;
+  });
+  $('bgmFile').addEventListener('change', function(){
+    var files = Array.prototype.slice.call(this.files || []), h = $('bgmFileHint');
+    var ok = 0, errs = [];
+    files.forEach(function(f){
+      var extOk = /\.(mp3|m4a|aac|ogg|oga|wav|flac)$/i.test(f.name || '');
+      var typeOk = /^audio\//i.test(f.type || '');
+      if(!extOk && !typeOk){ errs.push(f.name + ' 不是音频'); return; }
+      if(f.size > 20 * 1024 * 1024){ errs.push(f.name + ' 超过 20MB'); return; }
+      var u = URL.createObjectURL(f);
+      bgmObjUrls.push(u);
+      var m = String(f.name || '').match(/^(.*)\.[^.]+$/);
+      var nm = (m ? m[1] : f.name || '背景音乐').slice(0, 40) || '背景音乐';
+      bgmDraft.push({url:u, title:nm, file:f});
+      ok++;
+    });
+    h.className = 'apkhint' + (errs.length ? ' err' : '');
+    h.textContent = (ok ? ('已添加 ' + ok + ' 首待保存') : '') + (errs.length ? ((ok ? '；' : '') + errs.join('；')) : '');
+    this.value = '';
+    renderBgmDraft();
+  });
+  $('addBgmUrl').addEventListener('click', function(){
+    var inp = $('bgmUrl'), u = inp.value.trim(), h = $('bgmFileHint');
+    if(!u) return inp.focus();
+    if(!validBgmUrl(u)){ h.className = 'apkhint err'; h.textContent = '音乐地址需要是 http(s) 直链，或以 / assets/ downloads/ 开头'; return; }
+    if(bgmDraft.some(function(t){ return t.url === u; })){ h.className = 'apkhint'; h.textContent = '这首音乐已经在列表里了'; return; }
+    inp.value = '';
+    var mm = u.split(/[?#]/)[0].match(/([^/]+)(?:\.[A-Za-z0-9]+)?$/);
+    var nm = decodeURIComponent((mm && mm[1]) || '背景音乐').replace(/\.[A-Za-z0-9]+$/, '').slice(0, 40) || '背景音乐';
+    bgmDraft.push({url:u, title:nm, file:null});
+    h.className = 'apkhint'; h.textContent = '';
+    renderBgmDraft();
+  });
   $('saveBgm').addEventListener('click', function(){
     var btn = this;
-    var en = $('bgmEnabled').checked, url = $('bgmUrl').value.trim(), title = $('bgmTitle').value.trim();
-    var f = $('bgmFile').files[0];
-    if(!f){
-      if(en && !url) return alert('请上传音乐文件或填写音乐直链');
-      if(url && !validBgmUrl(url)) return alert('音乐地址需要是 http(s) 直链，或上传文件自动填入');
+    var en = $('bgmEnabled').checked;
+    if(en && !bgmDraft.length) return alert('播放列表为空，请先上传音乐文件或添加音乐地址');
+    if(en) $('bgmEnabled').checked = true;
+    for(var i = 0; i < bgmDraft.length; i++){
+      var t = bgmDraft[i];
+      var u = String(t.url || '').trim();
+      if(t.file && !t.file.size) return alert('第 ' + (i + 1) + ' 首文件为空，请删除后重试');
+      if(!t.file && !validBgmUrl(u)) return alert('第 ' + (i + 1) + ' 首音乐地址无效，需要是 http(s) 直链或 / assets/ downloads/ 路径');
     }
     btn.disabled = true; btn.style.opacity = .7;
-    toast('<span class="spin"></span>' + (f ? '正在上传背景音乐…' : '正在保存音乐设置…'), true);
-    var p = Promise.resolve();
-    if(f){
-      var m = f.name.match(/\.([A-Za-z0-9]+)$/), ext = (m ? m[1] : 'mp3').toLowerCase();
-      var path = 'assets/music-' + Date.now().toString(36) + '.' + ext;
-      p = fileToB64(f).then(function(b64){ return putContent(path, b64, 'Upload background music'); }).then(function(){ url = path; $('bgmUrl').value = path; });
-    }
-    p.then(function(){
-      SITE.music = {enabled: en, url: url, title: title || '背景音乐'};
+    var total = bgmDraft.length, uploaded = 0;
+    toast('<span class="spin"></span>正在保存音乐设置…', true);
+    var chain = Promise.resolve();
+    bgmDraft.forEach(function(t, idx){
+      if(!t.file) return;
+      chain = chain.then(function(){
+        toast('<span class="spin"></span>正在上传第 ' + (idx + 1) + '/' + total + ' 首…', true);
+        var f = t.file;
+        var mm = String(f.name || '').match(/\.([A-Za-z0-9]+)$/), ext = (mm ? mm[1] : 'mp3').toLowerCase();
+        var path = 'assets/music-' + Date.now().toString(36) + '-' + idx + '.' + ext;
+        return fileToB64(f).then(function(b64){ return putContent(path, b64, 'Upload background music'); }).then(function(){
+          uploaded++;
+          t._oldUrl = t.url;
+          t.url = path; t.file = null;
+        });
+      });
+    });
+    chain.then(function(){
+      var tracks = bgmDraft.map(function(t){ return {url:t.url, title:(t.title || '').trim() || '背景音乐'}; });
+      SITE.music = {enabled: en, tracks: tracks, url: tracks.length ? tracks[0].url : '', title: tracks.length ? tracks[0].title : '背景音乐'};
       return saveSite('Update music');
     }).then(function(){
       btn.disabled = false; btn.style.opacity = 1;
-      $('bgmFile').value = ''; $('bgmFileHint').textContent = '';
-      if(bgmObjUrl){ URL.revokeObjectURL(bgmObjUrl); bgmObjUrl = null; }
-      syncBgmPrev(url);
-      hideToast(); toast(f ? '背景音乐已上传并保存 ✓' : '音乐设置已保存 ✓');
-    }).catch(function(err){ hideToast(); btn.disabled = false; btn.style.opacity = 1; alert(err.message || String(err)); resync(); });
+      initBgmDraft();
+      hideToast(); toast(uploaded ? ('已上传 ' + uploaded + ' 首并保存 ✓') : '音乐设置已保存 ✓');
+    }).catch(function(err){
+      hideToast(); btn.disabled = false; btn.style.opacity = 1;
+      renderBgmDraft();
+      toast('保存失败：' + (err.message || String(err)));
+    });
   });
 
   // 站点体检 / 外链体检 / 周报按钮
