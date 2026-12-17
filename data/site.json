@@ -35,7 +35,10 @@
       "href": "https://aka.doubaocdn.com/s/VwgMANa3n7",
       "icon": "骁",
       "tone": "teal",
-      "type": "application/vnd.android.package-archive"
+      "type": "application/vnd.android.package-archive",
+      "mirrors": [
+        "https://github.com/lingling1145145/homepage/releases/download/apk-backup-20261217/yijiansuo-snapdragon-v3.13.apk"
+      ]
     },
     {
       "title": "一键解锁 · 天玑版",
@@ -43,12 +46,15 @@
       "href": "https://aka.doubaocdn.com/s/i53K88mv0z",
       "icon": "玑",
       "tone": "green",
-      "type": "application/vnd.android.package-archive"
+      "type": "application/vnd.android.package-archive",
+      "mirrors": [
+        "https://github.com/lingling1145145/homepage/releases/download/apk-backup-20261217/yijiansuo-dimensity-v1.27.apk"
+      ]
     }
   ],
   "resources": [],
   "notice": "喵喵喵",
-  "updatedAt": 1797491999958,
+  "updatedAt": 1797492330434,
   "sponsor": {
     "enabled": false,
     "title": "赞助支持",
