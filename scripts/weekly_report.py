@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build the weekly report (visits + downloads) from the public Abacus counters."""
+"""Build the weekly report from the private Worker stats API (Durable Object counters)."""
 import datetime
 import json
 import os
 import smtplib
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from email.header import Header
 from email.mime.text import MIMEText
@@ -13,7 +14,8 @@ from email.mime.text import MIMEText
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_PATH = os.path.join(ROOT, 'data', 'site.json')
 OUT_PATH = os.path.join(ROOT, 'data', 'weekly.json')
-NS = 'lingliong-loc-cc'
+API_BASE = os.environ.get('REPORT_API_BASE', 'https://lingliong-auth.pages.dev').rstrip('/')
+REPORT_SECRET = os.environ.get('LINGLIONG_STATS_SECRET', '').strip()
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 
@@ -39,28 +41,48 @@ def item_key(it):
     return 'dl-h' + base36(h)
 
 
-def abacus_get(key):
-    url = f'https://abacus.jasoncameron.dev/get/{NS}/{key}'
+def report_get(path):
+    if not REPORT_SECRET:
+        raise RuntimeError('LINGLIONG_STATS_SECRET is not configured')
+    req = urllib.request.Request(
+        API_BASE + path,
+        headers={'User-Agent': 'lingliong-weekly/1.0', 'X-Stats-Secret': REPORT_SECRET},
+    )
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read().decode('utf-8'))
+
+
+def load_site():
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'lingliong-weekly/1.0'})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            j = json.loads(r.read().decode('utf-8'))
-        if isinstance(j, (int, float)):
-            return int(j)
-        if isinstance(j, dict) and isinstance(j.get('value'), (int, float)):
-            return int(j['value'])
-        return None
+        site = report_get('/api/_report/site')
+        if isinstance(site, dict) and site.get('profile'):
+            return site
+    except Exception:  # noqa: BLE001
+        if os.path.exists(SITE_PATH):
+            with open(SITE_PATH, encoding='utf-8') as f:
+                return json.load(f)
+        raise
+    if os.path.exists(SITE_PATH):
+        with open(SITE_PATH, encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+
+def stat_get(key):
+    try:
+        j = report_get('/api/_report/stat?key=' + urllib.parse.quote(key, safe=''))
+        if isinstance(j, dict) and j.get('ok'):
+            return int(j.get('value') or 0)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return 0
-        return None
     except Exception:  # noqa: BLE001
         return None
+    return None
 
 
 def build_report():
-    with open(SITE_PATH, encoding='utf-8') as f:
-        site = json.load(f)
+    site = load_site()
     now = datetime.datetime.now(TZ)
     today = now.date()
     week_start = today - datetime.timedelta(days=today.weekday() + 7)
@@ -68,11 +90,10 @@ def build_report():
     for i in range(7):
         d = week_start + datetime.timedelta(days=i)
         key = 'd-' + d.strftime('%Y%m%d')
-        v = abacus_get(key)
+        v = stat_get(key)
         daily.append({'date': d.isoformat(), 'count': int(v or 0)})
-        time.sleep(0.25)
     visits_total = sum(x['count'] for x in daily)
-    cumulative = abacus_get('visits')
+    cumulative = stat_get('visits')
     time.sleep(0.25)
 
     items = []
@@ -82,9 +103,8 @@ def build_report():
         items.append({'name': a.get('title') or '未命名应用', 'type': '应用', 'key': item_key(a)})
     downloads = []
     for it in items:
-        v = abacus_get(it['key'])
+        v = stat_get(it['key'])
         downloads.append({'name': it['name'], 'type': it['type'], 'count': int(v or 0)})
-        time.sleep(0.25)
     downloads.sort(key=lambda x: x['count'], reverse=True)
 
     return {
