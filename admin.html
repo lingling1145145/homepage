@@ -425,6 +425,14 @@
         <button class="btn block" id="saveSponsor">保存赞助设置</button>
       </div>
       <div class="card">
+        <h2>背景音乐</h2>
+        <p class="desc">开启并填写音乐直链（mp3 / m4a / ogg 等），网站右下角会出现圆形音乐开关按钮；默认关闭，访客点击后才播放，不会自动打扰。</p>
+        <label class="sw"><input type="checkbox" id="bgmEnabled"> 启用背景音乐开关</label>
+        <div class="field"><label>音乐文件地址<span class="tip">必填，http(s) 开头的直链</span></label><input class="inp" id="bgmUrl" placeholder="https://example.com/music.mp3"></div>
+        <div class="field"><label>音乐名称<span class="tip">选填，用于按钮提示</span></label><input class="inp" id="bgmTitle" placeholder="背景音乐" maxlength="40"></div>
+        <button class="btn block" id="saveBgm">保存音乐设置</button>
+      </div>
+      <div class="card">
         <h2>首页公告</h2>
         <p class="desc">显示在网站首页标题下方的一条公告，留空则不显示。</p>
         <div class="field"><textarea class="inp" id="siteNotice" placeholder="例如：新资源已上传，欢迎下载体验～" maxlength="300"></textarea></div>
@@ -829,6 +837,7 @@
       if(!SITE.resources) SITE.resources = [];
       if(typeof SITE.notice !== 'string') SITE.notice = '';
       if(!SITE.sponsor || typeof SITE.sponsor !== 'object' || Array.isArray(SITE.sponsor)) SITE.sponsor = {enabled:false, title:'赞助支持', desc:'', img:'', url:''};
+      if(!SITE.music || typeof SITE.music !== 'object' || Array.isArray(SITE.music)) SITE.music = {enabled:false, url:'', title:'背景音乐'};
     }).catch(function(e){
       if(/404/.test(e.message)){
         SITE = JSON.parse(JSON.stringify(DEFAULT_SITE)); SITE_SHA = null;
@@ -1111,6 +1120,10 @@
     $('spImg').value = sp.img || '';
     $('spUrl').value = sp.url || '';
     $('spFile').value = ''; $('spFileHint').textContent = '';
+    var bgm = SITE.music || {};
+    $('bgmEnabled').checked = !!bgm.enabled;
+    $('bgmUrl').value = bgm.url || '';
+    $('bgmTitle').value = bgm.title || '';
     var pl = $('pagesLink'); if(pl) pl.href = 'https://github.com/' + CFG.owner + '/' + CFG.repo + '/settings/pages';
     var avUrl = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
     Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = avUrl; });
@@ -1651,6 +1664,20 @@
       btn.disabled = false; btn.style.opacity = 1;
       $('spFile').value = ''; $('spFileHint').textContent = '';
     }).catch(function(err){ hideToast(); btn.disabled = false; btn.style.opacity = 1; alert(err.message || String(err)); });
+  });
+
+  // 背景音乐设置
+  $('saveBgm').addEventListener('click', function(){
+    var btn = this;
+    var en = $('bgmEnabled').checked, url = $('bgmUrl').value.trim(), title = $('bgmTitle').value.trim();
+    if(en && !/^https?:\/\//i.test(url)) return alert('请填写 http(s) 开头的音乐直链');
+    if(url && !/^https?:\/\//i.test(url)) return alert('音乐地址需要以 http:// 或 https:// 开头');
+    SITE.music = {enabled: en, url: url, title: title || '背景音乐'};
+    btn.disabled = true; btn.style.opacity = .7;
+    toast('<span class="spin"></span>正在保存音乐设置…', true);
+    saveSite('Update music').then(function(){
+      btn.disabled = false; btn.style.opacity = 1;
+    }).catch(function(err){ hideToast(); btn.disabled = false; btn.style.opacity = 1; alert(err.message || String(err)); resync(); });
   });
 
   // 站点体检 / 外链体检 / 周报按钮
