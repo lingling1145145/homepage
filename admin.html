@@ -295,21 +295,27 @@
   <section id="loginView">
     <div class="card">
       <h2>连接 GitHub 仓库</h2>
-      <p class="desc">后台会直接修改仓库里的 <b>data/site.json</b> 和 <b>downloads/</b> 文件，保存后 GitHub Pages 约 30～60 秒自动更新到网站。只需要填一次，之后会记住在本机。</p>
+      <p class="desc">后台会直接修改仓库里的 <b>data/site.json</b> 和 <b>downloads/</b> 文件，保存后 GitHub Pages 约 30～60 秒自动更新到网站。<b>Token 只保存在当前浏览器，不会上传到本站服务器或写入仓库。</b></p>
       <div class="field"><label>仓库</label><input class="inp" id="inRepo" placeholder="用户名/仓库名" value="lingling1145145/homepage" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <div class="field"><label>分支</label><input class="inp" id="inBranch" value="main" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label>访问令牌 Token<span class="tip">只保存在这台手机上</span></label><input class="inp" type="password" id="inToken" placeholder="粘贴 GitHub Token（github_pat_…）" autocapitalize="off" autocomplete="off" spellcheck="false"><label style="display:flex;align-items:center;gap:6px;margin:8px 4px 0;font-weight:500;color:#6a7078;font-size:12.5px"><input type="checkbox" id="tokEye" style="width:16px;height:16px;accent-color:#2ec45a">显示令牌</label></div>
+      <div class="field"><label>访问令牌 Token<span class="tip">只保存在当前浏览器</span></label><input class="inp" type="password" id="inToken" placeholder="粘贴 GitHub fine-grained Token（github_pat_…）" autocapitalize="off" autocomplete="off" spellcheck="false">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 4px 0">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:500;color:#6a7078;font-size:12.5px"><input type="checkbox" id="tokEye" style="width:16px;height:16px;accent-color:#2ec45a">显示令牌</label>
+          <label style="display:flex;align-items:center;gap:6px;font-weight:500;color:#6a7078;font-size:12.5px"><input type="checkbox" id="tokRemember" checked style="width:16px;height:16px;accent-color:#2ec45a">在此设备记住 Token</label>
+        </div>
+        <p style="margin:8px 4px 0;font-size:12px;color:#9aa0a8;line-height:1.6">不勾选时只在本次标签页有效，关闭浏览器后自动清除；公共设备用完请点右上角「退出」。</p>
+      </div>
       <button class="btn block" id="loginBtn">连接仓库</button>
       <div class="steps">
         <b>怎么拿 Token（约 1 分钟）：</b>
         <ol>
           <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>（需先登录 GitHub）</li>
-          <li>Token name 随便填；Expiration 选有效期（如 90 days 或 No expiration）</li>
-          <li>Repository access 选 <b>Only select repositories</b> → 勾选 <b>homepage</b></li>
-          <li>Permissions → Repository permissions → <b>Contents</b> 改为 <b>Read and write</b></li>
+          <li>Token name 随便填；Expiration 选有效期（建议 30～90 days，不要选 No expiration）</li>
+          <li>Repository access 选 <b>Only select repositories</b> → 只勾选 <b>homepage</b></li>
+          <li>Permissions → Repository permissions → <b>Contents</b> 改为 <b>Read and write</b>（如要看发布状态可加 Pages: Read）</li>
           <li>点 Generate token，复制生成的 <b>github_pat_…</b> 粘贴到上面</li>
         </ol>
-        这个 Token 只有改你仓库文件的权限，别发给别人。
+        <b>安全提醒：</b>不要使用覆盖整个账号的 classic token（<code>ghp_…</code>）；Token 只保存在当前浏览器本地，不会写入仓库，也不要发给别人。
       </div>
     </div>
   </section>
@@ -2040,7 +2046,11 @@
       return loadSite();
     }).then(function(){
       markSync();
-      localStorage.setItem(CFG_KEY, JSON.stringify(CFG));
+      var remember = $('tokRemember') ? $('tokRemember').checked : true;
+      try{
+        if(remember){ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); sessionStorage.removeItem(CFG_KEY); }
+        else { sessionStorage.setItem(CFG_KEY, JSON.stringify(CFG)); localStorage.removeItem(CFG_KEY); }
+      }catch(err){}
       $('loginBtn').disabled = false; $('loginBtn').textContent = '连接仓库';
       $('inToken').value = '';
       showPanel();
@@ -2082,15 +2092,18 @@
   });
   $('logoutBtn').addEventListener('click', function(){
     if(!confirm('退出后需要重新填 Token，确定吗？')) return;
-    localStorage.removeItem(CFG_KEY); CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''}; SITE = null;
+    try{ localStorage.removeItem(CFG_KEY); sessionStorage.removeItem(CFG_KEY); }catch(err){}
+    $('inToken').value = '';
+    CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''}; SITE = null;
     showLogin();
   });
 
   // ---------- 启动：有保存过的配置就自动连接 ----------
   try{
-    var saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+    var saved = JSON.parse(sessionStorage.getItem(CFG_KEY) || localStorage.getItem(CFG_KEY) || 'null');
     if(saved && saved.token){
       CFG = saved;
+      if($('tokRemember')) $('tokRemember').checked = !!localStorage.getItem(CFG_KEY);
       $('inRepo').value = CFG.owner + '/' + CFG.repo;
       $('inBranch').value = CFG.branch || 'main';
       gh('GET', '').then(loadSite).then(showPanel).catch(function(e){
