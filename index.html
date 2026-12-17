@@ -630,7 +630,7 @@
     function renderMusic(){
       var b = document.getElementById('musicBtn'); if (!b) return;
       var m = SITE && SITE.music;
-      var ok = !!(m && m.enabled && m.url && /^https?:\/\//i.test(String(m.url)));
+      var ok = !!(m && m.enabled && m.url && /^(https?:\/\/|\/|assets\/|downloads\/)/i.test(String(m.url).trim()));
       if (!ok){
         b.hidden = true;
         if (bgmAudio && !bgmAudio.paused) bgmAudio.pause();
