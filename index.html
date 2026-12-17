@@ -14,13 +14,15 @@
   try{
     var vPassed = !!localStorage.getItem('ll_ts_pass_v1');
     var vCfg = localStorage.getItem('ll_verify_cfg_v1');
-    if (!vPassed && vCfg !== '0') document.documentElement.classList.add('verify-pending');
+    var vSoft = 0;
+    try{ vSoft = Number(sessionStorage.getItem('ll_gate_soft_v1') || 0) || 0; }catch(e2){}
+    if (!vPassed && vCfg !== '0' && !(vSoft && Date.now() - vSoft < 30 * 60 * 1000)) document.documentElement.classList.add('verify-pending');
   }catch(e){ document.documentElement.classList.add('verify-pending'); }
 })();
 </script>
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://abacus.jasoncameron.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lingliong.loc.cc/">
 <script type="application/ld+json" id="ldjson">
@@ -975,8 +977,19 @@
     }
 
     /* ---------- 下载次数 / NEW 标记 / 更新提示 / 多线路 ---------- */
-    var COUNT_NS = 'lingliong-loc-cc';
+    var STATS_API = 'https://lingliong-auth.pages.dev';
+    var STAT_CACHE_KEY = 'll_stat_cache_v1';
     var dlCounts = {}, dlPending = {}, MIRROR_MAP = {};
+    function statCacheGet(){
+      try{ var o = JSON.parse(localStorage.getItem(STAT_CACHE_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; }
+    }
+    function statCacheSet(o){
+      try{ localStorage.setItem(STAT_CACHE_KEY, JSON.stringify(o || {})); }catch(e){}
+    }
+    function cacheDlCount(k, v){
+      if (!k || typeof v !== 'number') return;
+      var c = statCacheGet(); if (!c.dl || typeof c.dl !== 'object') c.dl = {}; c.dl[k] = v; statCacheSet(c);
+    }
     function itemKey(it){
       it = it || {};
       if (it.id) return 'dl-' + String(it.id);
@@ -999,7 +1012,13 @@
     function hitDl(k){
       if (!k) return;
       if (typeof dlCounts[k] === 'number'){ dlCounts[k]++; paintDlCounts(); }
-      try{ fetch('https://abacus.jasoncameron.dev/hit/' + COUNT_NS + '/' + k, {keepalive:true, cache:'no-store'}).catch(function(){}); }catch(err){}
+      try{
+        fetch(STATS_API + '/api/stats/download', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:k}), keepalive:true, cache:'no-store'})
+          .then(function(r){ return r && r.ok ? r.json() : null; })
+          .then(function(j){
+            if (j && j.ok && typeof j.count === 'number'){ dlCounts[k] = j.count; cacheDlCount(k, j.count); paintDlCounts(); }
+          }).catch(function(){});
+      }catch(err){}
     }
     function fmtHost(u){
       try{ return new URL(u, location.href).hostname || String(u).slice(0, 40); }catch(e){ return String(u).slice(0, 40); }
@@ -1075,13 +1094,18 @@
         if (!k || seen[k]) return; seen[k] = 1;
         if (Object.prototype.hasOwnProperty.call(dlCounts, k) || dlPending[k]) return;
         dlPending[k] = 1;
-        fetchT('https://abacus.jasoncameron.dev/get/' + COUNT_NS + '/' + k, {cache:'no-store'}, 8000)
-          .then(function(r){ if (r.status === 404) return 0; return r.ok ? r.json() : null; })
+        fetchT(STATS_API + '/api/stats/download?id=' + encodeURIComponent(k), {cache:'no-store'}, 6000)
+          .then(function(r){ return r && r.ok ? r.json() : null; })
           .then(function(j){
-            var v = typeof j === 'number' ? j : (j && typeof j.value === 'number' ? j.value : null);
+            var v = (j && j.ok && typeof j.count === 'number') ? j.count : null;
+            if (v == null){ var c = statCacheGet(); v = (c.dl && typeof c.dl[k] === 'number') ? c.dl[k] : null; }
+            else cacheDlCount(k, v);
             dlCounts[k] = v; delete dlPending[k]; paintDlCounts();
           })
-          .catch(function(){ dlCounts[k] = null; delete dlPending[k]; paintDlCounts(); });
+          .catch(function(){
+            var c = statCacheGet(); var v = (c.dl && typeof c.dl[k] === 'number') ? c.dl[k] : null;
+            dlCounts[k] = v; delete dlPending[k]; paintDlCounts();
+          });
       });
       paintDlCounts();
     }
@@ -1261,7 +1285,7 @@
     /* ---------- 进站安全验证（Turnstile / 自研 PoW 挑战 + Worker 验签） ---------- */
     var GATE_API = 'https://lingliong-auth.pages.dev';
     var GATE_PASS_KEY = 'll_ts_pass_v1';
-    var gateBusy = false, gateWidgetId = null, gateConfig = null, gateDisabled = false, gateMode = '', gateAutoRetry = 0;
+    var gateBusy = false, gateWidgetId = null, gateConfig = null, gateDisabled = false, gateMode = '', gateAutoRetry = 0, gateFailTimer = null, gateDeadlineMs = 9000;
     var gatePow = null;
     function gateGetPass(){ try{ return localStorage.getItem(GATE_PASS_KEY) || ''; }catch(e){ return ''; } }
     function gateSavePass(v){ try{ if(v) localStorage.setItem(GATE_PASS_KEY, v); else localStorage.removeItem(GATE_PASS_KEY); }catch(e){} }
@@ -1270,7 +1294,7 @@
     function gateRequest(path, body, method){
       return new Promise(function(resolve, reject){
         var ctl = window.AbortController ? new AbortController() : null;
-        var timer = setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } reject(new Error('请求超时，请检查网络后重试')); }, 12000);
+        var timer = setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } reject(new Error('请求超时，请检查网络后重试')); }, 8000);
         fetch(GATE_API + path, {
           method: method || (body ? 'POST' : 'GET'),
           headers: body ? {'Content-Type': 'application/json'} : {},
@@ -1303,11 +1327,20 @@
         document.head.appendChild(s);
       });
     }
+    function gateClearDeadline(){ if (gateFailTimer){ clearTimeout(gateFailTimer); gateFailTimer = null; } }
     function gateUnlock(){
       var gate = document.getElementById('verifyGate'), root = document.documentElement;
+      gateClearDeadline();
       if (gate) gate.classList.add('out');
       gateAutoRetry = 0;
       setTimeout(function(){ root.classList.remove('verify-pending'); }, 300);
+    }
+    function gateFailOpen(msg){
+      if (gateDisabled) return;
+      gateDisabled = true; gateClearDeadline(); gatePow = null; gateBusy = false; gateAutoRetry = 0;
+      try{ sessionStorage.setItem('ll_gate_soft_v1', String(Date.now())); }catch(e){}
+      gateShowRetry(false); gateAutoBox(''); gateSetStatus(msg || '验证服务响应较慢，已自动放行');
+      setTimeout(function(){ gateUnlock(); }, 350);
     }
     function gateOnToken(token){
       if (gateBusy) return;
@@ -1318,6 +1351,7 @@
         try{ sessionStorage.setItem('ll_human_verified_v1', '1'); }catch(e){}
         gateBusy = false; gateSetStatus('验证通过 ✓'); gateUnlock();
       }).catch(function(err){
+        if (gateDisabled) return;
         gateBusy = false;
         gateSetStatus((err && err.message) || '验证失败，请重试');
         if (window.turnstile && gateWidgetId !== null){
@@ -1380,10 +1414,10 @@
           gateSavePass(j.pass);
           try{ sessionStorage.setItem('ll_human_verified_v1', '1'); }catch(e){}
           gateBusy = false; gateAutoBox('ok'); gateSetStatus('验证通过 ✓'); gateUnlock();
-        }).catch(function(err){ gateAutoFail((err && err.message) || '自动验证失败，请重试'); });
+        }).catch(function(err){ if (!gateDisabled) gateAutoFail((err && err.message) || '自动验证失败，请重试'); });
       }
       function step(){
-        if (!gatePow) return;
+        if (!gatePow || gateDisabled) return;
         var end = Math.min(i + 8000, 20000000);
         for (; i < end; i++){
           if (gateSha256Hex(salt + ':' + i).indexOf(prefix) === 0){ finish(i); return; }
@@ -1394,6 +1428,7 @@
       setTimeout(step, 0);
     }
     function gateAutoFail(msg){
+      if (gateDisabled) return;
       if (gatePow){ gatePow.solving = false; gatePow.active = false; }
       gateBusy = false; gateAutoBox('bad'); gateSetStatus(msg || '自动验证失败，请重试'); gateShowRetry(true);
     }
@@ -1451,12 +1486,19 @@
       gate.classList.remove('out');
       document.documentElement.classList.add('verify-pending');
       gateBusy = true; gateShowRetry(false); gateSetStatus('正在连接安全验证服务…');
+      if (!gateFailTimer){
+        gateFailTimer = setTimeout(function(){
+          gateFailTimer = null;
+          if (!gateDisabled) gateFailOpen('验证服务响应较慢，已自动放行');
+        }, gateDeadlineMs);
+      }
       gateRequest('/api/gate/config').then(function(cfg){
         if (!cfg || !cfg.ok) throw new Error((cfg && cfg.error) || '验证服务暂时不可用');
         gateConfig = cfg;
         if (cfg.provider === 'turnstile') return gateRenderTurnstile(cfg);
         return gateRenderPow();
       }).catch(function(err){
+        if (gateDisabled) return;
         gateBusy = false;
         var msg = (err && err.message) || '验证服务加载失败，请重试';
         gateSetStatus(msg);
@@ -1473,6 +1515,7 @@
     (function(){
       var retry = document.getElementById('verifyRetry');
       if (retry) retry.addEventListener('click', function(){
+        gateClearDeadline();
         gateAutoRetry = 0;
         if (gateMode === 'pow'){ gatePow = null; gateShowRetry(false); gateAutoBox(''); gateSetStatus('正在重新自动验证…'); gateBusy = false; gateStart(); }
         else if (gateMode === 'turnstile' && window.turnstile && gateWidgetId !== null){
@@ -1571,34 +1614,20 @@
     }
   })();
 
-  /* 访问统计：abacus 免费计数器（总访问 / 上海时区今日访问），失败自动重试一次 */
+  /* 访问统计：自有 Worker + KV 计数器（总访问 / 上海时区今日访问），失败显示本地缓存 */
   (function(){
-    var NS = 'lingliong-loc-cc';
+    var STATS_API = 'https://lingliong-auth.pages.dev';
+    var CACHE_KEY = 'll_stat_cache_v1';
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function todayKey(){
-      try{
-        var parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
-        var y = '', m = '', d = '';
-        parts.forEach(function(p){ if (p.type === 'year') y = p.value; else if (p.type === 'month') m = p.value; else if (p.type === 'day') d = p.value; });
-        if (y && m && d) return 'd-' + y + m + d;
-      }catch(e){}
-      var sh = new Date(Date.now() + 8 * 3600 * 1000);
-      function p2(n){ return n < 10 ? '0' + n : '' + n; }
-      return 'd-' + sh.getUTCFullYear() + p2(sh.getUTCMonth() + 1) + p2(sh.getUTCDate());
-    }
+    function readCache(){ try{ var o = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
+    function writeCache(o){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(o || {})); }catch(e){} }
     function fetchT(url, opts, ms){
       opts = Object.assign({}, opts || {});
       if (typeof AbortController === 'undefined') return fetch(url, opts);
       var ctl = new AbortController();
       opts.signal = ctl.signal;
-      var timer = setTimeout(function(){ ctl.abort(); }, ms || 8000);
+      var timer = setTimeout(function(){ ctl.abort(); }, ms || 6000);
       return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
-    }
-    function hit(key){
-      return fetchT('https://abacus.jasoncameron.dev/hit/' + NS + '/' + key, {cache:'no-store'}, 8000)
-        .then(function(r){ return r && r.ok ? r.json() : null; })
-        .then(function(j){ return j && typeof j.value === 'number' ? j.value : null; })
-        .catch(function(){ return null; });
     }
     function fmt(n){ return Number(n).toLocaleString('en-US'); }
     function animate(el, n){
@@ -1620,14 +1649,24 @@
     function fail(sel){
       Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){ el.classList.remove('loading'); el.textContent = '—'; el.title = '统计服务暂时不可用'; });
     }
+    function showCache(){
+      var c = readCache(), v = c.visits;
+      if (v && typeof v.total === 'number') apply('.visit-total', v.total); else fail('.visit-total');
+      if (v && typeof v.today === 'number') apply('.visit-today', v.today); else fail('.visit-today');
+    }
     var tries = 0;
     function load(){
       tries++;
-      Promise.all([hit('visits'), hit(todayKey())]).then(function(a){
-        if (a[0] != null) apply('.visit-total', a[0]); else if (tries >= 2) fail('.visit-total');
-        if (a[1] != null) apply('.visit-today', a[1]); else if (tries >= 2) fail('.visit-today');
-        if ((a[0] == null || a[1] == null) && tries < 2) setTimeout(load, 2500);
-      });
+      fetchT(STATS_API + '/api/stats/visit', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}', cache:'no-store'}, 6000)
+        .then(function(r){ return r && r.ok ? r.json() : null; })
+        .then(function(j){
+          if (j && j.ok && typeof j.total === 'number' && typeof j.today === 'number'){
+            var c = readCache(); c.visits = {total:j.total, today:j.today, ts:Date.now()}; writeCache(c);
+            apply('.visit-total', j.total); apply('.visit-today', j.today);
+          } else if (tries < 2){ setTimeout(load, 1500); }
+          else showCache();
+        })
+        .catch(function(){ if (tries < 2) setTimeout(load, 1500); else showCache(); });
     }
     load();
   })();
