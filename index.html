@@ -1195,7 +1195,7 @@
     /* ---------- 进站安全验证（Turnstile / 自研 PoW 挑战 + Worker 验签） ---------- */
     var GATE_API = 'https://lingliong-auth.pages.dev';
     var GATE_PASS_KEY = 'll_ts_pass_v1';
-    var gateBusy = false, gateWidgetId = null, gateConfig = null, gateDisabled = false, gateMode = '';
+    var gateBusy = false, gateWidgetId = null, gateConfig = null, gateDisabled = false, gateMode = '', gateAutoRetry = 0;
     var gatePow = null;
     function gateGetPass(){ try{ return localStorage.getItem(GATE_PASS_KEY) || ''; }catch(e){ return ''; } }
     function gateSavePass(v){ try{ if(v) localStorage.setItem(GATE_PASS_KEY, v); else localStorage.removeItem(GATE_PASS_KEY); }catch(e){} }
@@ -1240,6 +1240,7 @@
     function gateUnlock(){
       var gate = document.getElementById('verifyGate'), root = document.documentElement;
       if (gate) gate.classList.add('out');
+      gateAutoRetry = 0;
       setTimeout(function(){ root.classList.remove('verify-pending'); }, 300);
     }
     function gateOnToken(token){
@@ -1391,13 +1392,22 @@
         return gateRenderPow();
       }).catch(function(err){
         gateBusy = false;
-        gateSetStatus((err && err.message) || '验证服务加载失败，请重试');
+        var msg = (err && err.message) || '验证服务加载失败，请重试';
+        gateSetStatus(msg);
+        var transient = /连接失败|超时|暂时不可用|返回异常|加载失败/.test(msg);
+        if (transient && gateAutoRetry < 2 && !gateDisabled){
+          gateAutoRetry++;
+          gateSetStatus(msg + '，正在自动重试…');
+          setTimeout(function(){ if (!gateDisabled && !gateBusy) gateStart(); }, 1200);
+          return;
+        }
         gateShowRetry(true);
       });
     }
     (function(){
       var retry = document.getElementById('verifyRetry');
       if (retry) retry.addEventListener('click', function(){
+        gateAutoRetry = 0;
         if (gateMode === 'pow'){ gatePow = null; gateShowRetry(false); gateAutoBox(''); gateSetStatus('正在重新自动验证…'); gateBusy = false; gateStart(); }
         else if (gateMode === 'turnstile' && window.turnstile && gateWidgetId !== null){
           gateShowRetry(false); gateSetStatus('请完成下方人机验证');
