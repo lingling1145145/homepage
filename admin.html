@@ -426,9 +426,11 @@
       </div>
       <div class="card">
         <h2>背景音乐</h2>
-        <p class="desc">开启并填写音乐直链（mp3 / m4a / ogg 等），网站右下角会出现圆形音乐开关按钮；默认关闭，访客点击后才播放，不会自动打扰。</p>
+        <p class="desc">可上传本地音频文件（mp3 / m4a / ogg / wav，≤ 20MB），也可填写外链直链；开启后网站右下角会出现圆形音乐开关按钮，默认关闭，访客点击后才播放。</p>
         <label class="sw"><input type="checkbox" id="bgmEnabled"> 启用背景音乐开关</label>
-        <div class="field"><label>音乐文件地址<span class="tip">必填，http(s) 开头的直链</span></label><input class="inp" id="bgmUrl" placeholder="https://example.com/music.mp3"></div>
+        <div class="field"><label>上传音乐文件<span class="tip">mp3 / m4a / ogg / wav，≤ 20MB</span></label><div class="filebox"><input type="file" id="bgmFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac"><div class="apkhint" id="bgmFileHint"></div></div></div>
+        <div class="field"><label>音乐文件地址<span class="tip">选填；可填 http(s) 直链，上传文件后会自动填入</span></label><input class="inp" id="bgmUrl" placeholder="https://example.com/music.mp3"></div>
+        <audio id="bgmPrev" controls preload="none" style="width:100%;margin:0 0 12px;display:none"></audio>
         <div class="field"><label>音乐名称<span class="tip">选填，用于按钮提示</span></label><input class="inp" id="bgmTitle" placeholder="背景音乐" maxlength="40"></div>
         <button class="btn block" id="saveBgm">保存音乐设置</button>
       </div>
@@ -1124,6 +1126,8 @@
     $('bgmEnabled').checked = !!bgm.enabled;
     $('bgmUrl').value = bgm.url || '';
     $('bgmTitle').value = bgm.title || '';
+    $('bgmFile').value = ''; $('bgmFileHint').textContent = '';
+    syncBgmPrev(bgm.url || '');
     var pl = $('pagesLink'); if(pl) pl.href = 'https://github.com/' + CFG.owner + '/' + CFG.repo + '/settings/pages';
     var avUrl = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
     Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = avUrl; });
@@ -1666,17 +1670,60 @@
     }).catch(function(err){ hideToast(); btn.disabled = false; btn.style.opacity = 1; alert(err.message || String(err)); });
   });
 
-  // 背景音乐设置
+  // 背景音乐设置（支持上传音频或填写外链）
+  function validBgmUrl(u){ return /^(https?:\/\/|\/|assets\/|downloads\/)/i.test(String(u || '').trim()); }
+  function syncBgmPrev(url){
+    var a = $('bgmPrev'); if(!a) return;
+    var u = String(url || '').trim();
+    if(u && validBgmUrl(u)){
+      if(a.getAttribute('src') !== u){ a.src = u; }
+      a.style.display = 'block';
+    } else {
+      a.removeAttribute('src');
+      try{ a.load(); }catch(e){}
+      a.style.display = 'none';
+    }
+  }
+  var bgmObjUrl = null;
+  $('bgmFile').addEventListener('change', function(){
+    var f = this.files[0], h = $('bgmFileHint');
+    if(bgmObjUrl){ URL.revokeObjectURL(bgmObjUrl); bgmObjUrl = null; }
+    if(!f){ h.className = 'apkhint'; h.textContent = ''; syncBgmPrev($('bgmUrl').value); return; }
+    var extOk = /\.(mp3|m4a|aac|ogg|oga|wav|flac)$/i.test(f.name || '');
+    var typeOk = /^audio\//i.test(f.type || '');
+    if(!extOk && !typeOk){ h.className = 'apkhint err'; h.textContent = '请选择音频文件（mp3 / m4a / ogg / wav）'; this.value = ''; return; }
+    if(f.size > 20 * 1024 * 1024){ h.className = 'apkhint err'; h.textContent = '音频超过 20MB，请压缩后再上传'; this.value = ''; return; }
+    h.className = 'apkhint';
+    h.textContent = '已选择：' + f.name + '（' + fmtSize(f.size) + '）';
+    bgmObjUrl = URL.createObjectURL(f);
+    var a = $('bgmPrev'); if(a){ a.src = bgmObjUrl; a.style.display = 'block'; }
+  });
+  $('bgmUrl').addEventListener('change', function(){ if(!$('bgmFile').files[0]) syncBgmPrev(this.value); });
   $('saveBgm').addEventListener('click', function(){
     var btn = this;
     var en = $('bgmEnabled').checked, url = $('bgmUrl').value.trim(), title = $('bgmTitle').value.trim();
-    if(en && !/^https?:\/\//i.test(url)) return alert('请填写 http(s) 开头的音乐直链');
-    if(url && !/^https?:\/\//i.test(url)) return alert('音乐地址需要以 http:// 或 https:// 开头');
-    SITE.music = {enabled: en, url: url, title: title || '背景音乐'};
+    var f = $('bgmFile').files[0];
+    if(!f){
+      if(en && !url) return alert('请上传音乐文件或填写音乐直链');
+      if(url && !validBgmUrl(url)) return alert('音乐地址需要是 http(s) 直链，或上传文件自动填入');
+    }
     btn.disabled = true; btn.style.opacity = .7;
-    toast('<span class="spin"></span>正在保存音乐设置…', true);
-    saveSite('Update music').then(function(){
+    toast('<span class="spin"></span>' + (f ? '正在上传背景音乐…' : '正在保存音乐设置…'), true);
+    var p = Promise.resolve();
+    if(f){
+      var m = f.name.match(/\.([A-Za-z0-9]+)$/), ext = (m ? m[1] : 'mp3').toLowerCase();
+      var path = 'assets/music-' + Date.now().toString(36) + '.' + ext;
+      p = fileToB64(f).then(function(b64){ return putContent(path, b64, 'Upload background music'); }).then(function(){ url = path; $('bgmUrl').value = path; });
+    }
+    p.then(function(){
+      SITE.music = {enabled: en, url: url, title: title || '背景音乐'};
+      return saveSite('Update music');
+    }).then(function(){
       btn.disabled = false; btn.style.opacity = 1;
+      $('bgmFile').value = ''; $('bgmFileHint').textContent = '';
+      if(bgmObjUrl){ URL.revokeObjectURL(bgmObjUrl); bgmObjUrl = null; }
+      syncBgmPrev(url);
+      hideToast(); toast(f ? '背景音乐已上传并保存 ✓' : '音乐设置已保存 ✓');
     }).catch(function(err){ hideToast(); btn.disabled = false; btn.style.opacity = 1; alert(err.message || String(err)); resync(); });
   });
 
