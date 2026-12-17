@@ -21,7 +21,7 @@
 </script>
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-AKUyn5DuNpWISZ4GX0HzA7f7UBUnk+d0IFMPYwv9HRM=' https://challenges.cloudflare.com; style-src 'self' 'sha256-JFVBc9wVBR2aJql+/2+ZNfN8XOs0V3Nno42tUIeWCKU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-b9UM++pT4qJimryQ3LXT1/eW5wWY/afGq+OtQAJJxwc=' https://challenges.cloudflare.com; style-src 'self' 'sha256-JFVBc9wVBR2aJql+/2+ZNfN8XOs0V3Nno42tUIeWCKU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lingliong.loc.cc/">
 <script type="application/ld+json" id="ldjson">
@@ -803,6 +803,16 @@
     try{ bgmWanted = localStorage.getItem(MUSIC_ON_KEY) === '1'; }catch(e){}
     try{ var _mv = parseFloat(localStorage.getItem(MUSIC_VOL_KEY)); if (isFinite(_mv)) bgmVol = Math.max(0, Math.min(1, _mv)); }catch(e){}
     function musicUrlOk(u){ return /^(https?:\/\/|\/|assets\/|downloads\/)/i.test(String(u || '').trim()); }
+    var MUSIC_MIRROR_ORIGIN = 'https://lingliong-auth.pages.dev';
+    function musicPlayUrl(u){
+      u = String(u || '').trim();
+      if (/^(assets\/|downloads\/|\/assets\/|\/downloads\/)/i.test(u)){
+        var path = u.charAt(0) === '/' ? u : '/' + u;
+        if (location.hostname === 'lingliong-auth.pages.dev') return path;
+        return MUSIC_MIRROR_ORIGIN + path;
+      }
+      return u;
+    }
     function normalizeTracks(){
       var m = SITE && SITE.music;
       if (!m || !m.enabled) return [];
@@ -841,6 +851,14 @@
       bgmAudio.addEventListener('ended', function(){ if (bgmTracks.length > 1) playTrack(bgmIndex + 1); });
       bgmAudio.addEventListener('error', function(){
         setBgmBtn(false);
+        var cur = bgmTracks[bgmIndex];
+        if (cur && /^https:\/\/lingliong-auth\.pages\.dev\//i.test(a.src || '') && !cur._fallbackTried){
+          cur._fallbackTried = true;
+          var orig = String(cur.url || '').trim();
+          a.src = orig; a.setAttribute('data-src', orig); a.load();
+          if (bgmWanted){ var fb = a.play(); if (fb && fb.catch) fb.catch(function(){}); }
+          return;
+        }
         if (bgmTracks.length > 1 && !bgmErrSkip){
           bgmErrSkip = true; playTrack(bgmIndex + 1);
           setTimeout(function(){ bgmErrSkip = false; }, 1500);
@@ -857,8 +875,9 @@
       bgmIndex = idx; saveTrackIndex();
       var a = ensureAudio(), t = bgmTracks[idx];
       a.loop = n <= 1;
-      if (a.getAttribute('data-src') !== t.url){
-        a.pause(); a.src = t.url; a.setAttribute('data-src', t.url); a.load();
+      var playUrl = musicPlayUrl(t.url);
+      if (a.getAttribute('data-src') !== playUrl){
+        a.pause(); a.src = playUrl; a.setAttribute('data-src', playUrl); a.load();
       }
       a.volume = bgmVol;
       var now = document.getElementById('musicNow'); if (now) now.textContent = t.title;
@@ -869,7 +888,11 @@
       loadTrack(idx);
       var a = ensureAudio(); bgmWanted = true; saveMusicState();
       var pr = a.play();
-      if (pr && pr.then) return pr.catch(function(){ setBgmBtn(false); bgmWanted = false; saveMusicState(); toast('播放失败：浏览器拦截或音乐地址无法访问'); });
+      if (pr && pr.then) return pr.catch(function(err){
+        setBgmBtn(false); bgmWanted = false; saveMusicState();
+        var nm = (err && err.name) || '';
+        toast(nm === 'NotAllowedError' ? '浏览器拦截了播放，请再点一次播放按钮' : '播放失败：音乐地址无法访问或格式不支持');
+      });
       return Promise.resolve();
     }
     function renderMusic(){
