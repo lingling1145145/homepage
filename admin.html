@@ -472,10 +472,10 @@
       </div>
       <div class="card">
         <h2>进站安全验证</h2>
-        <p class="desc">开启后，访客需先完成人机验证（优先 Cloudflare Turnstile；未配置时自动使用拼图 + 服务端工作量校验），由 Worker 验签发放 24 小时通行证；期间刷新或新开标签页免重复验证。关闭后立即放行。</p>
+        <p class="desc">开启后，访客进站时自动完成安全验证（优先 Cloudflare Turnstile；未配置时自动进行服务端工作量校验，无需手动操作），由 Worker 验签发放 24 小时通行证；期间刷新或新开标签页免重复验证。关闭后立即放行。</p>
         <label class="sw"><input type="checkbox" id="verifyEnabled" checked> 开启进站安全验证</label>
         <div class="field"><label>验证标题</label><input class="inp" id="verifyTitle" maxlength="20" placeholder="安全验证"></div>
-        <div class="field"><label>提示文案<span class="tip">显示在标题下面</span></label><input class="inp" id="verifyDesc" maxlength="60" placeholder="请完成下方人机验证"></div>
+        <div class="field"><label>提示文案<span class="tip">显示在标题下面</span></label><input class="inp" id="verifyDesc" maxlength="60" placeholder="正在自动验证，请稍候"></div>
         <button class="btn block" id="saveVerify">保存验证设置</button>
       </div>
       <div class="card">
@@ -531,7 +531,7 @@
     notice:{text:'', url:'', linkText:'', expiresAt:0, closable:true},
     sponsor:{enabled:false, title:'赞助支持', desc:'感谢你的支持，请我喝杯奶茶～', img:'', url:''},
     music:{enabled:false, url:'', title:'背景音乐', tracks:[]},
-    verify:{enabled:true, title:'安全验证', desc:'请完成下方人机验证'},
+    verify:{enabled:true, title:'安全验证', desc:'正在自动验证，请稍候'},
     logs:[]
   };
   var CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''};
@@ -895,11 +895,11 @@
       } else {
         SITE.music.tracks = SITE.music.tracks.filter(function(t){ return t && t.url; }).map(function(t){ return {url:String(t.url), title:String(t.title || '背景音乐')}; });
       }
-      if(!SITE.verify || typeof SITE.verify !== 'object' || Array.isArray(SITE.verify)) SITE.verify = {enabled:true, title:'安全验证', desc:'请完成下方人机验证'};
+      if(!SITE.verify || typeof SITE.verify !== 'object' || Array.isArray(SITE.verify)) SITE.verify = {enabled:true, title:'安全验证', desc:'正在自动验证，请稍候'};
       else {
         if(typeof SITE.verify.enabled !== 'boolean') SITE.verify.enabled = true;
         if(typeof SITE.verify.title !== 'string' || !SITE.verify.title.trim()) SITE.verify.title = '安全验证';
-        if(typeof SITE.verify.desc !== 'string' || !SITE.verify.desc.trim()) SITE.verify.desc = '请完成下方人机验证';
+        if(typeof SITE.verify.desc !== 'string' || !SITE.verify.desc.trim()) SITE.verify.desc = '正在自动验证，请稍候';
       }
       if(!Array.isArray(SITE.logs)) SITE.logs = [];
     }).catch(function(e){
@@ -1203,7 +1203,7 @@
     var vf = SITE.verify || {};
     $('verifyEnabled').checked = vf.enabled !== false;
     $('verifyTitle').value = vf.title || '安全验证';
-    $('verifyDesc').value = vf.desc || '请完成下方人机验证';
+    $('verifyDesc').value = vf.desc || '正在自动验证，请稍候';
     var sp = SITE.sponsor || {};
     $('spEnabled').checked = !!sp.enabled;
     $('spTitle').value = sp.title || '赞助支持';
@@ -1733,7 +1733,7 @@
     SITE.verify = {
       enabled: $('verifyEnabled').checked,
       title: $('verifyTitle').value.trim() || '安全验证',
-      desc: $('verifyDesc').value.trim() || '请完成下方人机验证'
+      desc: $('verifyDesc').value.trim() || '正在自动验证，请稍候'
     };
     toast('<span class="spin"></span>正在保存…', true);
     saveSite('Update verify').then(function(){ renderAll(); }).catch(function(err){ hideToast(); alert(err.message); resync(); });
