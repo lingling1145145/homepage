@@ -21,7 +21,7 @@
 </script>
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-b9UM++pT4qJimryQ3LXT1/eW5wWY/afGq+OtQAJJxwc=' https://challenges.cloudflare.com; style-src 'self' 'sha256-JFVBc9wVBR2aJql+/2+ZNfN8XOs0V3Nno42tUIeWCKU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-VihqiGKqrzICFmun9agqlZf79+qhQG6Bo1KDr2gwKVc=' https://challenges.cloudflare.com; style-src 'self' 'sha256-JFVBc9wVBR2aJql+/2+ZNfN8XOs0V3Nno42tUIeWCKU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lingliong.loc.cc/">
 <script type="application/ld+json" id="ldjson">
@@ -1024,12 +1024,17 @@
       try{ return new URL(u, location.href).hostname || String(u).slice(0, 40); }catch(e){ return String(u).slice(0, 40); }
     }
     var dlSheetKey = null;
+    function isGithubHost(u){
+      try{ var h = new URL(u, location.href).hostname.toLowerCase(); return /(^|\.)github\.com$/.test(h) || /(^|\.)githubusercontent\.com$/.test(h); }catch(e){ return /github/i.test(String(u || '')); }
+    }
     function openMirrors(k){
       var info = MIRROR_MAP[k]; if (!info || !info.urls || !info.urls.length) return;
       dlSheetKey = k;
+      var lineUrls = info.urls.slice().sort(function(a, b){ return (isGithubHost(a) ? 1 : 0) - (isGithubHost(b) ? 1 : 0); });
       document.getElementById('dlSheetTitle').textContent = (info.title || '选择下载线路') + ' · 选择线路';
-      document.getElementById('dlLines').innerHTML = info.urls.map(function(u, i){
-        return '<div class="fline" data-lu="' + esc(u) + '" role="button" tabindex="0"><span class="fn">' + (i === 0 ? '主线路' : '备用 ' + i) + '</span><span class="fu">' + esc(fmtHost(u)) + '</span><span class="fg">下载 ›</span></div>';
+      document.getElementById('dlLines').innerHTML = lineUrls.map(function(u, i){
+        var label = isGithubHost(u) ? 'GitHub 原线路' : (i === 0 ? '推荐线路' : '备用 ' + i);
+        return '<div class="fline" data-lu="' + esc(u) + '" role="button" tabindex="0"><span class="fn">' + label + '</span><span class="fu">' + esc(fmtHost(u)) + '</span><span class="fg">下载 ›</span></div>';
       }).join('');
       var dh = document.getElementById('dlHash');
       if (dh){
@@ -1250,10 +1255,17 @@
       if (mir){ e.preventDefault(); e.stopPropagation(); openMirrors(mir.getAttribute('data-mir')); return; }
       var dl = e.target && e.target.closest ? e.target.closest('a[data-dl]') : null;
       if (dl){
+        var dlKey = dl.getAttribute('data-key');
+        var dlInfo = MIRROR_MAP[dlKey];
+        if (dlInfo && dlInfo.urls && dlInfo.urls.length > 1){
+          // 默认优先走非 GitHub 镜像线路，原 GitHub 线路仍保留在“备用线路”面板中
+          var fastUrl = dlInfo.urls.filter(function(u){ return !isGithubHost(u); })[0];
+          if (fastUrl){ e.preventDefault(); startLineDownload(dlKey, fastUrl); return; }
+        }
         var tEl = dl.querySelector('.t');
         var raw = tEl ? tEl.cloneNode(true) : null; if (raw){ var bd = raw.querySelector('.newbadge'); if (bd) bd.remove(); }
         toast('开始下载 · ' + (raw ? raw.textContent : '文件'));
-        hitDl(dl.getAttribute('data-key'));
+        hitDl(dlKey);
       }
     });
     var chipsBox = document.getElementById('resCats');
