@@ -471,6 +471,14 @@
         <button class="btn block" id="saveNotice">保存公告</button>
       </div>
       <div class="card">
+        <h2>进站人机验证</h2>
+        <p class="desc">开启后，访客第一次打开首页需要先拖动滑块完成拼图验证；通过后本次标签页访问期间不再重复弹出。纯本地验证，不依赖第三方服务，也不影响已通过验证的访客刷新页面。</p>
+        <label class="sw"><input type="checkbox" id="verifyEnabled" checked> 开启进站人机验证</label>
+        <div class="field"><label>验证标题</label><input class="inp" id="verifyTitle" maxlength="20" placeholder="人机验证"></div>
+        <div class="field"><label>提示文案<span class="tip">显示在标题下面</span></label><input class="inp" id="verifyDesc" maxlength="60" placeholder="拖动下方滑块，把拼图对准缺口"></div>
+        <button class="btn block" id="saveVerify">保存验证设置</button>
+      </div>
+      <div class="card">
         <h2>站点头像</h2>
         <p class="desc">上传一张新图片会替换网站上的圆形头像（首页、资源页和后台都会更新）。建议正方形图片，≤ 5MB。</p>
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
@@ -523,6 +531,7 @@
     notice:{text:'', url:'', linkText:'', expiresAt:0, closable:true},
     sponsor:{enabled:false, title:'赞助支持', desc:'感谢你的支持，请我喝杯奶茶～', img:'', url:''},
     music:{enabled:false, url:'', title:'背景音乐', tracks:[]},
+    verify:{enabled:true, title:'人机验证', desc:'拖动下方滑块，把拼图对准缺口'},
     logs:[]
   };
   var CFG = {owner:'lingling1145145', repo:'homepage', branch:'main', token:''};
@@ -886,6 +895,12 @@
       } else {
         SITE.music.tracks = SITE.music.tracks.filter(function(t){ return t && t.url; }).map(function(t){ return {url:String(t.url), title:String(t.title || '背景音乐')}; });
       }
+      if(!SITE.verify || typeof SITE.verify !== 'object' || Array.isArray(SITE.verify)) SITE.verify = {enabled:true, title:'人机验证', desc:'拖动下方滑块，把拼图对准缺口'};
+      else {
+        if(typeof SITE.verify.enabled !== 'boolean') SITE.verify.enabled = true;
+        if(typeof SITE.verify.title !== 'string' || !SITE.verify.title.trim()) SITE.verify.title = '人机验证';
+        if(typeof SITE.verify.desc !== 'string' || !SITE.verify.desc.trim()) SITE.verify.desc = '拖动下方滑块，把拼图对准缺口';
+      }
       if(!Array.isArray(SITE.logs)) SITE.logs = [];
     }).catch(function(e){
       if(/404/.test(e.message)){
@@ -897,7 +912,7 @@
   }
   function logTextFor(msg){
     var m = String(msg || '').trim();
-    var fixed = {'Update profile':'修改站点信息', 'Update notice':'修改首页公告', 'Update sponsor':'修改赞助设置', 'Update music':'修改背景音乐', 'Update avatar version':'更换站点头像', '初始化站点数据':'初始化站点数据'};
+    var fixed = {'Update profile':'修改站点信息', 'Update notice':'修改首页公告', 'Update sponsor':'修改赞助设置', 'Update music':'修改背景音乐', 'Update verify':'修改进站验证', 'Update avatar version':'更换站点头像', '初始化站点数据':'初始化站点数据'};
     if(fixed[m]) return fixed[m];
     var kinds = {resources:'资源', apps:'应用', links:'联系方式', site:'站点信息'};
     var mm;
@@ -1185,6 +1200,10 @@
     $('noticeLinkText').value = no.linkText || '';
     $('noticeClosable').checked = no.closable !== false;
     $('noticeExp').value = fmtLocalInput(no.expiresAt);
+    var vf = SITE.verify || {};
+    $('verifyEnabled').checked = vf.enabled !== false;
+    $('verifyTitle').value = vf.title || '人机验证';
+    $('verifyDesc').value = vf.desc || '拖动下方滑块，把拼图对准缺口';
     var sp = SITE.sponsor || {};
     $('spEnabled').checked = !!sp.enabled;
     $('spTitle').value = sp.title || '赞助支持';
@@ -1709,6 +1728,16 @@
     saveSite('Update profile').then(function(){ renderAll(); }).catch(function(err){ hideToast(); alert(err.message); resync(); });
   });
 
+  // 进站人机验证设置
+  $('saveVerify').addEventListener('click', function(){
+    SITE.verify = {
+      enabled: $('verifyEnabled').checked,
+      title: $('verifyTitle').value.trim() || '人机验证',
+      desc: $('verifyDesc').value.trim() || '拖动下方滑块，把拼图对准缺口'
+    };
+    toast('<span class="spin"></span>正在保存…', true);
+    saveSite('Update verify').then(function(){ renderAll(); }).catch(function(err){ hideToast(); alert(err.message); resync(); });
+  });
   // 首页公告保存
   function fmtLocalInput(ts){
     if(!ts) return '';
