@@ -388,22 +388,17 @@
   .vcard h2{margin:0 0 6px;font-size:20px;font-weight:760;color:var(--ink)}
   .vcard .vsub{margin:0 0 16px;font-size:13px;color:var(--ink2);line-height:1.6;min-height:20px}
   .vtbox{display:flex;justify-content:center;align-items:center;min-height:66px;margin:2px 0 8px}
-  .vpow{display:block;margin:2px 0 10px}
-  .vpwrap{position:relative;border-radius:18px;overflow:hidden;background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-  #verifyCanvas{display:block;width:100%;height:auto;aspect-ratio:5/2}
-  .vrefresh{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(15,18,24,.52);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .vrefresh svg{width:15px;height:15px}
-  .vrefresh:active{transform:scale(.9)}
-  .vtrack{position:relative;height:46px;margin-top:12px;border-radius:999px;background:var(--press);overflow:hidden;user-select:none;-webkit-user-select:none}
-  .vtrack .vfill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(46,196,90,.2),rgba(46,196,90,.42))}
-  .vtrack .vhint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink2);pointer-events:none}
-  .vthumb{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:0 4px 12px rgba(20,24,30,.18),0 0 0 1px rgba(21,23,26,.05);display:flex;align-items:center;justify-content:center;color:var(--green);cursor:grab;touch-action:none;z-index:2}
-  .vthumb:active{cursor:grabbing}
-  .vthumb svg{width:18px;height:18px}
-  .vtrack.ok .vthumb{background:#2ec45a;color:#fff;cursor:default}
-  .vtrack.ok .vhint{color:#1d6b37;font-weight:700}
-  .vtrack.bad{animation:vshake .3s}
-  @keyframes vshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .vauto{display:flex;flex-direction:column;align-items:center;gap:16px;margin:10px 0 14px;padding:6px 10px 2px}
+  .vring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(46,196,90,.16);border-top-color:var(--green);border-right-color:var(--green);display:flex;align-items:center;justify-content:center;color:var(--green);animation:vspin 1s linear infinite;box-shadow:0 8px 22px rgba(46,196,90,.12)}
+  .vring svg{width:28px;height:28px}
+  .vbarwrap{width:100%;height:6px;border-radius:999px;background:var(--press);overflow:hidden}
+  .vbar{width:38%;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),#2c74f0);animation:vslide 1.15s ease-in-out infinite}
+  .vauto.ok .vring{animation:none;background:var(--green);border-color:var(--green);color:#fff}
+  .vauto.ok .vbarwrap{display:none}
+  .vauto.bad .vring{animation:none;border-color:rgba(255,99,99,.35);color:#c0392b}
+  .vauto.bad .vbarwrap{display:none}
+  @keyframes vspin{to{transform:rotate(360deg)}}
+  @keyframes vslide{0%{transform:translateX(-115%)}100%{transform:translateX(300%)}}
   .vstatus{font-size:12.5px;color:var(--ink2);min-height:18px;margin-bottom:10px;line-height:1.5}
   .vretry{
     display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:10px 22px;margin:0 0 8px;
@@ -475,10 +470,6 @@
     }
   html[data-theme="dark"] .vcard{background:#1a1d21;border-color:rgba(255,255,255,.07);box-shadow:0 24px 60px rgba(0,0,0,.5)}
   html[data-theme="dark"] .vlogo{background:linear-gradient(145deg,rgba(46,196,90,.2),rgba(44,116,240,.14));color:#8fe0a8}
-  html[data-theme="dark"] .vthumb{background:#2c3138;color:#8fe0a8;box-shadow:0 4px 12px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
-  html[data-theme="dark"] .vtrack.ok .vthumb{background:#2ec45a;color:#fff}
-  html[data-theme="dark"] .vtrack.ok .vhint{color:#8fe0a8}
-
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
     html{scroll-behavior:auto}
@@ -490,22 +481,15 @@
   <div class="vcard" role="dialog" aria-modal="true" aria-label="安全验证">
     <div class="vlogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.2c0 4.3-2.9 8.1-7 9.8-4.1-1.7-7-5.5-7-9.8V6l7-3Z"/><path d="M8.7 12.2l2.2 2.2 4.4-4.5"/></svg></div>
     <h2 id="verifyTitle">安全验证</h2>
-    <p class="vsub" id="verifyDesc">请完成下方人机验证</p>
+    <p class="vsub" id="verifyDesc">正在自动验证，请稍候</p>
     <div class="vtbox" id="verifyTurnstile" hidden></div>
-    <div class="vpow" id="verifyPow" hidden>
-      <div class="vpwrap">
-        <canvas id="verifyCanvas" width="600" height="240" aria-label="滑块拼图验证"></canvas>
-        <button type="button" class="vrefresh" id="verifyRefresh" aria-label="换一张验证图" title="换一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-3.5"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 3.5"/><path d="M20 20v-4h-4"/></svg></button>
-      </div>
-      <div class="vtrack" id="verifyTrack">
-        <div class="vfill" id="verifyFill"></div>
-        <div class="vthumb" id="verifyThumb" role="slider" tabindex="0" aria-label="拖动滑块对准缺口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
-        <span class="vhint" id="verifyHint">向右拖动滑块</span>
-      </div>
+    <div class="vauto" id="verifyAuto" hidden>
+      <div class="vring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.2c0 4.3-2.9 8.1-7 9.8-4.1-1.7-7-5.5-7-9.8V6l7-3Z"/><path d="M8.7 12.2l2.2 2.2 4.4-4.5"/></svg></div>
+      <div class="vbarwrap"><div class="vbar"></div></div>
     </div>
     <div class="vstatus" id="verifyStatus">正在连接安全验证服务…</div>
     <button type="button" class="vretry" id="verifyRetry" hidden>重新加载验证</button>
-    <div class="vfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>服务端验签安全验证 · 通过后 24 小时内免验证</div>
+    <div class="vfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>服务端自动验签 · 通过后 24 小时内免验证</div>
   </div>
 </div>
 <main>
@@ -1212,11 +1196,7 @@
     var GATE_API = 'https://lingliong-auth.pages.dev';
     var GATE_PASS_KEY = 'll_ts_pass_v1';
     var gateBusy = false, gateWidgetId = null, gateConfig = null, gateDisabled = false, gateMode = '';
-    var gatePow = null, powCanvas = null, powCtx = null, powBase = null, powBctx = null;
-    var powTrack = null, powThumb = null, powFill = null, powHint = null;
-    var POW_W = 600, POW_H = 240, POW_S = 82, POW_KR = 14, POW_PAD = 12, POW_START = 8;
-    var POW_MAX_X = POW_W - POW_S - POW_KR - POW_PAD;
-    var powTarget = 0.5, powProgress = 0, powSolved = false, powDragging = false, powStartX = 0, powGapX = 0, powGapY = 0;
+    var gatePow = null;
     function gateGetPass(){ try{ return localStorage.getItem(GATE_PASS_KEY) || ''; }catch(e){ return ''; } }
     function gateSavePass(v){ try{ if(v) localStorage.setItem(GATE_PASS_KEY, v); else localStorage.removeItem(GATE_PASS_KEY); }catch(e){} }
     function gateSetStatus(t){ var el = document.getElementById('verifyStatus'); if(el) el.textContent = t || ''; }
@@ -1313,176 +1293,49 @@
       for (i = 0; i < 8; i++) out += ('00000000' + hs[i].toString(16)).slice(-8);
       return out;
     }
-    /* —— 滑块拼图 —— */
-    function powTrace(c, x, y){
-      var r = POW_S * 0.16;
-      c.beginPath();
-      c.moveTo(x + r, y);
-      c.lineTo(x + POW_S - r, y);
-      c.quadraticCurveTo(x + POW_S, y, x + POW_S, y + r);
-      c.lineTo(x + POW_S, y + 0.5 * POW_S - POW_KR);
-      c.arc(x + POW_S, y + 0.5 * POW_S, POW_KR, -Math.PI / 2, Math.PI / 2, false);
-      c.lineTo(x + POW_S, y + POW_S - r);
-      c.quadraticCurveTo(x + POW_S, y + POW_S, x + POW_S - r, y + POW_S);
-      c.lineTo(x + r, y + POW_S);
-      c.quadraticCurveTo(x, y + POW_S, x, y + POW_S - r);
-      c.lineTo(x, y + r);
-      c.quadraticCurveTo(x, y, x + r, y);
-      c.closePath();
+    /* —— 自动安全验证（后台完成工作量证明，无需用户操作） —— */
+    function gateAutoBox(state){
+      var box = document.getElementById('verifyAuto'); if (!box) return;
+      box.classList.remove('ok', 'bad');
+      if (state) box.classList.add(state);
     }
-    function powRand(a, b){ return a + Math.random() * (b - a); }
-    function powBuildScene(){
-      var pals = [['#0f2027','#203a43','#2c5364'],['#1d2b64','#2f6f5e','#8fbf6a'],['#1f1c2c','#4a2c6b','#2ec45a'],['#0b2545','#134074','#3aa0a8'],['#17302b','#275b46','#6fcf7c']];
-      var pal = pals[Math.floor(Math.random() * pals.length)];
-      var g = powBctx.createLinearGradient(0, 0, POW_W, POW_H);
-      g.addColorStop(0, pal[0]); g.addColorStop(0.55, pal[1]); g.addColorStop(1, pal[2]);
-      powBctx.fillStyle = g; powBctx.fillRect(0, 0, POW_W, POW_H);
-      for (var i = 0; i < 7; i++){
-        var cx = powRand(0, POW_W), cy = powRand(0, POW_H), rr = powRand(40, 120);
-        var rg = powBctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
-        var col = i % 2 ? 'rgba(255,255,255,' + powRand(.05, .16) + ')' : 'rgba(46,196,90,' + powRand(.08, .22) + ')';
-        rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
-        powBctx.fillStyle = rg; powBctx.beginPath(); powBctx.arc(cx, cy, rr, 0, Math.PI * 2); powBctx.fill();
-      }
-      powBctx.globalAlpha = 0.16; powBctx.strokeStyle = '#ffffff'; powBctx.lineWidth = 2;
-      for (var k = 0; k < 4; k++){
-        powBctx.beginPath();
-        var yy = powRand(20, POW_H - 20);
-        powBctx.moveTo(-20, yy);
-        powBctx.bezierCurveTo(POW_W * .3, yy + powRand(-60, 60), POW_W * .7, yy + powRand(-60, 60), POW_W + 20, yy + powRand(-40, 40));
-        powBctx.stroke();
-      }
-      powBctx.globalAlpha = 0.18; powBctx.fillStyle = '#ffffff';
-      for (var x = 18; x < POW_W; x += 34){
-        for (var y = 18; y < POW_H; y += 34){
-          powBctx.beginPath(); powBctx.arc(x + powRand(-3, 3), y + powRand(-3, 3), powRand(.8, 1.8), 0, Math.PI * 2); powBctx.fill();
-        }
-      }
-      powBctx.globalAlpha = 1;
-    }
-    function powDraw(){
-      if (!powCtx) return;
-      powCtx.clearRect(0, 0, POW_W, POW_H);
-      powCtx.drawImage(powBase, 0, 0);
-      powTrace(powCtx, powGapX, powGapY);
-      powCtx.save();
-      powCtx.fillStyle = 'rgba(4,8,12,.58)'; powCtx.fill();
-      powCtx.lineWidth = 3; powCtx.setLineDash([9, 7]);
-      powCtx.strokeStyle = powSolved ? 'rgba(52,207,98,.95)' : 'rgba(255,255,255,.86)'; powCtx.stroke();
-      powCtx.restore();
-      var px = powSolved ? powGapX : POW_START + powProgress * (POW_MAX_X - POW_START);
-      powTrace(powCtx, px, powGapY);
-      powCtx.save(); powCtx.globalAlpha = powSolved ? 0.35 : 0.30; powCtx.fillStyle = powSolved ? '#34cf62' : '#ffffff'; powCtx.fill(); powCtx.restore();
-      powCtx.save(); powCtx.lineWidth = 3.5; powCtx.strokeStyle = powSolved ? '#34cf62' : '#ffffff';
-      powCtx.shadowColor = powSolved ? 'rgba(52,207,98,.65)' : 'rgba(0,0,0,.45)'; powCtx.shadowBlur = 10; powCtx.stroke(); powCtx.restore();
-    }
-    function powMaxTravel(){ return Math.max(1, powTrack.clientWidth - powThumb.offsetWidth); }
-    function powSetProgress(r){
-      powProgress = Math.max(0, Math.min(1, r));
-      powThumb.style.transform = 'translateX(' + (powProgress * powMaxTravel()) + 'px)';
-      powFill.style.width = (powProgress * 100) + '%';
-      powDraw();
-    }
-    function powNewPuzzle(){
-      powSolved = false; powDragging = false;
-      powTrack.classList.remove('ok', 'bad');
-      powHint.textContent = '向右拖动滑块';
-      powGapY = Math.floor(powRand(28, POW_H - POW_S - 32));
-      powTarget = powRand(0.35, 0.9);
-      powGapX = POW_START + powTarget * (POW_MAX_X - POW_START);
-      powBuildScene();
-      powSetProgress(0);
-    }
-    function powInitDom(){
-      if (powCanvas) return;
-      powCanvas = document.getElementById('verifyCanvas'); if (!powCanvas) return;
-      powCtx = powCanvas.getContext('2d');
-      powBase = document.createElement('canvas'); powBase.width = POW_W; powBase.height = POW_H; powBctx = powBase.getContext('2d');
-      powTrack = document.getElementById('verifyTrack'); powThumb = document.getElementById('verifyThumb');
-      powFill = document.getElementById('verifyFill'); powHint = document.getElementById('verifyHint');
-      var refresh = document.getElementById('verifyRefresh');
-      if (refresh) refresh.addEventListener('click', function(){
-        if (!gatePow || !gatePow.active || gatePow.solving || powSolved) return;
-        powNewPuzzle();
-      });
-      powThumb.addEventListener('pointerdown', function(e){
-        if (powSolved || !gatePow || !gatePow.active) return;
-        powDragging = true; powStartX = e.clientX - powProgress * powMaxTravel();
-        try{ powThumb.setPointerCapture(e.pointerId); }catch(err){}
-        e.preventDefault();
-      });
-      powThumb.addEventListener('pointermove', function(e){
-        if (!powDragging || powSolved) return;
-        powSetProgress((e.clientX - powStartX) / powMaxTravel());
-      });
-      function endDrag(e){
-        if (!powDragging) return;
-        powDragging = false;
-        try{ powThumb.releasePointerCapture(e.pointerId); }catch(err){}
-        if (Math.abs(powProgress - powTarget) <= 0.055) powSolve();
-        else {
-          powTrack.classList.add('bad');
-          setTimeout(function(){ powTrack.classList.remove('bad'); }, 320);
-          powHint.textContent = '没对准，再试一次';
-          powSetProgress(0);
-        }
-      }
-      powThumb.addEventListener('pointerup', endDrag);
-      powThumb.addEventListener('pointercancel', endDrag);
-      powThumb.addEventListener('keydown', function(e){
-        if (powSolved || !gatePow || !gatePow.active) return;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
-          e.preventDefault(); powSetProgress(powProgress + (e.key === 'ArrowRight' ? 0.04 : -0.04));
-        } else if (e.key === 'Enter' || e.key === ' '){
-          e.preventDefault();
-          if (Math.abs(powProgress - powTarget) <= 0.055) powSolve();
-        }
-      });
-    }
-    function powSetStatus(safe){ gateSetStatus(safe); }
-    function powSolve(){
+    function gateAutoSolve(){
       if (!gatePow || gatePow.solving || !gatePow.active) return;
-      powSolved = true; powDragging = false; gatePow.solving = true;
-      powTrack.classList.remove('bad'); powTrack.classList.add('ok');
-      powHint.textContent = '拼图已对齐，正在校验…';
-      powSetStatus('正在完成安全计算，请稍候…');
+      gatePow.solving = true; gateAutoBox(''); gateShowRetry(false);
+      gateSetStatus('正在完成安全校验…');
       var prefix = '0'.repeat(gatePow.difficulty);
       var salt = gatePow.salt;
       var i = 0, started = Date.now();
       function finish(solution){
+        gateSetStatus('正在确认验证结果…');
         gateRequest('/api/gate/verify', {challengeId: gatePow.challengeId, solution: String(solution)}, 'POST').then(function(j){
-          if (!j || !j.ok || !j.pass) throw new Error((j && j.error) || '安全校验失败，请重试');
+          if (!j || !j.ok || !j.pass) throw new Error((j && j.error) || '自动验证失败，请重试');
           gateSavePass(j.pass);
           try{ sessionStorage.setItem('ll_human_verified_v1', '1'); }catch(e){}
-          gateBusy = false; gateSetStatus('验证通过 ✓'); gateUnlock();
-        }).catch(function(err){ powFail((err && err.message) || '安全校验失败，请重试'); });
+          gateBusy = false; gateAutoBox('ok'); gateSetStatus('验证通过 ✓'); gateUnlock();
+        }).catch(function(err){ gateAutoFail((err && err.message) || '自动验证失败，请重试'); });
       }
       function step(){
         if (!gatePow) return;
-        var end = Math.min(i + 6000, 20000000);
+        var end = Math.min(i + 8000, 20000000);
         for (; i < end; i++){
           if (gateSha256Hex(salt + ':' + i).indexOf(prefix) === 0){ finish(i); return; }
         }
-        if (Date.now() - started > 25000){ powFail('安全校验超时，请重试'); return; }
-        gateSetStatus('正在完成安全计算…（' + Math.round(i / 1000) + 'k）');
+        if (Date.now() - started > 25000){ gateAutoFail('自动验证超时，请重试'); return; }
         setTimeout(step, 0);
       }
       setTimeout(step, 0);
     }
-    function powFail(msg){
+    function gateAutoFail(msg){
       if (gatePow){ gatePow.solving = false; gatePow.active = false; }
-      powSolved = false;
-      if (powTrack){ powTrack.classList.remove('ok'); powTrack.classList.add('bad'); setTimeout(function(){ powTrack.classList.remove('bad'); }, 320); }
-      if (powHint) powHint.textContent = '向右拖动滑块';
-      if (powCtx) powSetProgress(0);
-      gateBusy = false; gateSetStatus(msg || '验证失败，请重试'); gateShowRetry(true);
+      gateBusy = false; gateAutoBox('bad'); gateSetStatus(msg || '自动验证失败，请重试'); gateShowRetry(true);
     }
     /* —— 渲染两种验证方式 —— */
     function gateRenderTurnstile(cfg){
       gateMode = 'turnstile';
-      var tsBox = document.getElementById('verifyTurnstile'), powBox = document.getElementById('verifyPow');
+      var tsBox = document.getElementById('verifyTurnstile'), autoBox = document.getElementById('verifyAuto');
       if (tsBox) tsBox.hidden = false;
-      if (powBox) powBox.hidden = true;
+      if (autoBox) autoBox.hidden = true;
       return gateLoadScript().then(function(){
         if (gateWidgetId !== null){
           try{ window.turnstile.reset(gateWidgetId); }catch(e){ gateWidgetId = null; throw new Error('验证组件重置失败，请重试'); }
@@ -1508,9 +1361,11 @@
     }
     function gateRenderPow(){
       gateMode = 'pow';
-      var tsBox = document.getElementById('verifyTurnstile'), powBox = document.getElementById('verifyPow');
+      var tsBox = document.getElementById('verifyTurnstile'), autoBox = document.getElementById('verifyAuto');
       if (tsBox) tsBox.hidden = true;
-      if (powBox) powBox.hidden = false;
+      if (autoBox) autoBox.hidden = false;
+      gateAutoBox('');
+      gateSetStatus('正在完成安全校验…');
       return gateRequest('/api/gate/challenge', {}, 'POST').then(function(ch){
         if (!ch || !ch.ok || !ch.challengeId || !ch.salt) throw new Error((ch && ch.error) || '获取验证挑战失败');
         gatePow = {
@@ -1518,11 +1373,9 @@
           difficulty: Math.max(3, Math.min(5, Number(ch.difficulty || 4))),
           active: true, solving: false
         };
-        powInitDom();
-        powNewPuzzle();
-        gateBusy = false; gateSetStatus('拖动滑块，把拼图对准缺口');
+        gateAutoSolve();
       }).catch(function(err){
-        gateBusy = false; gatePow = null; throw err;
+        gateBusy = false; gatePow = null; gateAutoBox('bad'); throw err;
       });
     }
     function gateStart(){
@@ -1545,7 +1398,7 @@
     (function(){
       var retry = document.getElementById('verifyRetry');
       if (retry) retry.addEventListener('click', function(){
-        if (gateMode === 'pow'){ gatePow = null; gateShowRetry(false); gateSetStatus('正在重新获取验证挑战…'); gateBusy = false; gateStart(); }
+        if (gateMode === 'pow'){ gatePow = null; gateShowRetry(false); gateAutoBox(''); gateSetStatus('正在重新自动验证…'); gateBusy = false; gateStart(); }
         else if (gateMode === 'turnstile' && window.turnstile && gateWidgetId !== null){
           gateShowRetry(false); gateSetStatus('请完成下方人机验证');
           try{ window.turnstile.reset(gateWidgetId); }catch(e){ gateWidgetId = null; gateBusy = false; gateStart(); }
