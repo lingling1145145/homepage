@@ -230,6 +230,21 @@
   .topbtn:active{transform:scale(.92)}
   .topbtn svg{width:20px;height:20px}
 
+  /* 背景音乐开关 */
+  .musicbtn{
+    position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(142px + env(safe-area-inset-bottom,0px));z-index:25;
+    width:42px;height:42px;border:1px solid rgba(21,23,26,.06);border-radius:50%;padding:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    background:rgba(255,255,255,.86);color:var(--ink);box-shadow:0 4px 14px rgba(20,24,30,.10);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease;
+  }
+  .musicbtn:active{transform:scale(.92)}
+  .musicbtn svg{width:20px;height:20px}
+  .musicbtn.playing{background:#2ec45a;color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(46,196,90,.35)}
+  .musicbtn.playing::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(46,196,90,.45);animation:bgmPulse 1.6s ease-out infinite;pointer-events:none}
+  @keyframes bgmPulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+
   /* 公告栏 */
   .notice{
     display:flex;align-items:flex-start;gap:10px;margin:0 0 4px;padding:13px 15px;border-radius:20px;
@@ -323,6 +338,8 @@
     .vstat{background:rgba(30,33,38,.82);border-color:rgba(255,255,255,.07);box-shadow:0 1px 2px rgba(0,0,0,.18), 0 4px 12px rgba(0,0,0,.18)}
     .vstat.today svg{color:#6ea8ff}
     .topbtn{background:rgba(30,33,38,.86);border-color:rgba(255,255,255,.08);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+    .musicbtn{background:rgba(30,33,38,.86);border-color:rgba(255,255,255,.08);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+    .musicbtn.playing{background:#2ec45a;color:#fff;border-color:transparent}
     .notice{
       background:linear-gradient(150deg,rgba(46,196,90,.15) 0%,rgba(44,116,240,.12) 100%);
       border-color:rgba(46,196,90,.2);color:#c9eed4;
@@ -463,6 +480,7 @@
   <a href="#resources" data-page="res" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg><span>资源</span></a>
 </nav>
 <button class="topbtn" id="topBtn" type="button" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg></button>
+<button class="musicbtn" id="musicBtn" type="button" aria-label="播放背景音乐" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
 <div class="fmask" id="dlMask" hidden>
   <div class="fsheet" role="dialog" aria-modal="true" aria-label="选择下载线路">
     <div class="fh"><b id="dlSheetTitle">选择下载线路</b><button type="button" id="dlSheetClose" aria-label="关闭">×</button></div>
@@ -539,6 +557,7 @@
       }
       renderRes();
       renderSponsor();
+      renderMusic();
       updateLd();
       ensureDlCounts();
       checkSiteUpdate();
@@ -557,6 +576,75 @@
         card.innerHTML = html; sw.hidden = false;
       } else { card.innerHTML = ''; sw.hidden = true; }
     }
+
+
+    /* ---------- 背景音乐开关 ---------- */
+    var bgmAudio = null, bgmWanted = false;
+    try{ bgmWanted = localStorage.getItem('ll_music_on_v1') === '1'; }catch(e){}
+    function setBgmBtn(on){
+      var b = document.getElementById('musicBtn'); if (!b) return;
+      b.classList.toggle('playing', !!on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var nm = (SITE && SITE.music && SITE.music.title) || '背景音乐';
+      b.setAttribute('aria-label', (on ? '暂停' : '播放') + nm);
+      b.title = (on ? '暂停 ' : '播放 ') + nm;
+    }
+    function ensureAudio(){
+      if (bgmAudio) return bgmAudio;
+      bgmAudio = new Audio();
+      bgmAudio.loop = true; bgmAudio.preload = 'none'; bgmAudio.volume = 0.5;
+      bgmAudio.addEventListener('play', function(){ setBgmBtn(true); });
+      bgmAudio.addEventListener('pause', function(){ setBgmBtn(false); });
+      bgmAudio.addEventListener('error', function(){
+        setBgmBtn(false); bgmWanted = false;
+        try{ localStorage.setItem('ll_music_on_v1', '0'); }catch(e){}
+        toast('背景音乐加载失败，请检查音乐地址');
+      });
+      return bgmAudio;
+    }
+    function renderMusic(){
+      var b = document.getElementById('musicBtn'); if (!b) return;
+      var m = SITE && SITE.music;
+      var ok = !!(m && m.enabled && m.url && /^https?:\/\//i.test(String(m.url)));
+      if (!ok){
+        b.hidden = true;
+        if (bgmAudio && !bgmAudio.paused) bgmAudio.pause();
+        setBgmBtn(false);
+        return;
+      }
+      b.hidden = false;
+      var a = ensureAudio();
+      if (a.getAttribute('data-src') !== m.url){
+        a.pause(); a.src = m.url; a.setAttribute('data-src', m.url); a.load();
+      }
+      setBgmBtn(!a.paused);
+      if (bgmWanted && a.paused){
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function(){ setBgmBtn(false); });
+      }
+    }
+    (function(){
+      var b = document.getElementById('musicBtn'); if (!b) return;
+      b.addEventListener('click', function(){
+        var m = SITE && SITE.music;
+        if (!m || !m.enabled || !m.url) return;
+        var a = ensureAudio();
+        if (a.getAttribute('data-src') !== m.url){
+          a.pause(); a.src = m.url; a.setAttribute('data-src', m.url); a.load();
+        }
+        if (a.paused){
+          bgmWanted = true;
+          try{ localStorage.setItem('ll_music_on_v1', '1'); }catch(e){}
+          var pr = a.play();
+          if (pr && pr.then) pr.then(function(){ toast('已播放背景音乐'); }).catch(function(){ setBgmBtn(false); toast('播放失败：浏览器拦截或音乐地址无法访问'); });
+          else toast('已播放背景音乐');
+        } else {
+          a.pause(); bgmWanted = false;
+          try{ localStorage.setItem('ll_music_on_v1', '0'); }catch(e){}
+          toast('已暂停背景音乐');
+        }
+      });
+    })();
 
     function updateLd(){
       try{
