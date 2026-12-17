@@ -22,7 +22,7 @@
 </script>
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7j8oigx4dcchQ2lEzh7NYQl2E5bbk/+t5iA+mcDbCvQ=' 'sha256-1MHcfnx292RoEjKT++PrYdrdhBfyLy0tN7kNvxrEa3s=' https://challenges.cloudflare.com; style-src 'self' 'sha256-EUJpMOHvok0irOkUdBRAne/TeSRLBsPoBGsU9KFvzUU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lingliong.loc.cc/">
 <script type="application/ld+json" id="ldjson">
@@ -201,6 +201,12 @@
   .page.enter .list .item:nth-child(4){animation-delay:.2s}
   .page.enter .list .item:nth-child(5){animation-delay:.25s}
   .page.enter .list .item:nth-child(n+6){animation-delay:.3s}
+  .page.enter .approw:nth-child(1) .item{animation-delay:.05s}
+  .page.enter .approw:nth-child(2) .item{animation-delay:.1s}
+  .page.enter .approw:nth-child(3) .item{animation-delay:.15s}
+  .page.enter .approw:nth-child(4) .item{animation-delay:.2s}
+  .page.enter .approw:nth-child(5) .item{animation-delay:.25s}
+  .page.enter .approw:nth-child(n+6) .item{animation-delay:.3s}
   .page[hidden]{display:none}
 
   /* 资源页空状态 */
@@ -1206,7 +1212,7 @@
         var z = r.z || (r.name || '?').trim().charAt(0);
         var k = itemKey(r);
         registerMirrors(r, k, false);
-        return '<div class="approw"><a class="item" style="animation-delay:' + (i < 6 ? (0.04 + i * 0.04) : 0.28) + 's" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + ' data-dl="1" data-key="' + esc(k) + '">' +
+        return '<div class="approw"><a class="item" href="' + esc(r.file) + '" download="' + esc(r.save || '') + '"' + (r.type ? ' type="' + esc(r.type) + '"' : '') + ' data-dl="1" data-key="' + esc(k) + '">' +
           tile(z, r.tone || 'teal', z, r.iconImg) +
           '<span class="txt"><span class="t">' + esc(r.name) + newBadge(r) + '</span><span class="s">' + esc(r.desc || '') + '</span>' + mirPill(r, k) + '<span class="dln" data-dln="' + esc(k) + '">已下载 …</span></span>' +
           '<span class="dlbtn">' + DOWN_SVG + '</span></a>' + hashItemHtml(r) + '</div>';
