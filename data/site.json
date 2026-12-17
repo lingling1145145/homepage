@@ -32,24 +32,24 @@
     {
       "title": "一键解锁 · 骁龙版",
       "sub": "v3.13 · 72.3 MB",
-      "href": "https://aka.doubaocdn.com/s/VwgMANa3n7",
+      "href": "https://github.com/lingling1145145/homepage/releases/download/apk-backup-20261217/yijiansuo-snapdragon-v3.13.apk",
       "icon": "骁",
       "tone": "teal",
       "type": "application/vnd.android.package-archive",
       "mirrors": [
-        "https://github.com/lingling1145145/homepage/releases/download/apk-backup-20261217/yijiansuo-snapdragon-v3.13.apk"
+        "https://github.com/lingling1145145/homepage/releases/latest/download/yijiansuo-snapdragon-v3.13.apk"
       ],
       "sha256": "7d3018ecc0c659c356b485bf318e6e2440d0fc122caa5ecbc977441fedc0e90a"
     },
     {
       "title": "一键解锁 · 天玑版",
       "sub": "v1.27 · 60.4 MB",
-      "href": "https://aka.doubaocdn.com/s/i53K88mv0z",
+      "href": "https://github.com/lingling1145145/homepage/releases/download/apk-backup-20261217/yijiansuo-dimensity-v1.27.apk",
       "icon": "玑",
       "tone": "green",
       "type": "application/vnd.android.package-archive",
       "mirrors": [
-        "https://github.com/lingling1145145/homepage/releases/download/apk-backup-20261217/yijiansuo-dimensity-v1.27.apk"
+        "https://github.com/lingling1145145/homepage/releases/latest/download/yijiansuo-dimensity-v1.27.apk"
       ],
       "sha256": "edf62f5f742cfe8150939d5220ffacbc10591888facf7f94f6c4984d80cec2ec"
     }
