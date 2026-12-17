@@ -14,15 +14,14 @@
   try{
     var vPassed = !!localStorage.getItem('ll_ts_pass_v1');
     var vCfg = localStorage.getItem('ll_verify_cfg_v1');
-    var vSoft = 0;
-    try{ vSoft = Number(sessionStorage.getItem('ll_gate_soft_v1') || 0) || 0; }catch(e2){}
-    if (!vPassed && vCfg !== '0' && !(vSoft && Date.now() - vSoft < 30 * 60 * 1000)) document.documentElement.classList.add('verify-pending');
+    try{ sessionStorage.removeItem('ll_gate_soft_v1'); }catch(e2){}
+    if (!vPassed && vCfg !== '0') document.documentElement.classList.add('verify-pending');
   }catch(e){ document.documentElement.classList.add('verify-pending'); }
 })();
 </script>
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7j8oigx4dcchQ2lEzh7NYQl2E5bbk/+t5iA+mcDbCvQ=' 'sha256-dQJWmGI7NfVly69pnguGIDOo+mRaxnLyjGcOAA349vE=' https://challenges.cloudflare.com; style-src 'self' 'sha256-EUJpMOHvok0irOkUdBRAne/TeSRLBsPoBGsU9KFvzUU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-AKUyn5DuNpWISZ4GX0HzA7f7UBUnk+d0IFMPYwv9HRM=' https://challenges.cloudflare.com; style-src 'self' 'sha256-JFVBc9wVBR2aJql+/2+ZNfN8XOs0V3Nno42tUIeWCKU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lingliong.loc.cc/">
 <script type="application/ld+json" id="ldjson">
@@ -508,6 +507,11 @@
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
     html{scroll-behavior:auto}
   }
+  .cnotice{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff6e5;border:1px solid rgba(240,170,60,.35);color:#7a5200;font-size:12.5px;line-height:1.5}
+  html[data-theme="dark"] .cnotice{background:#2a2416;border-color:rgba(240,170,60,.25);color:#f0c36a}
+  .cnotice[hidden]{display:none}
+  .cnotice span{flex:1;min-width:0}
+  .cnotice button{flex:none;border:0;border-radius:999px;padding:6px 12px;background:#e09a1a;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -535,6 +539,7 @@
     </div>
     <img class="avatar" src="/avatar.jpg" alt="零零大人QWQ">
   </header>
+  <div class="cnotice" id="contentNotice" hidden><span id="contentNoticeText"></span><button type="button" id="contentRetry">重试</button></div>
 
   <div class="notice" id="notice" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a2 2 0 0 0 2 2h2l5 4V4L8 8H6a2 2 0 0 0-2 2Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
@@ -1252,8 +1257,35 @@
     /* ---------- 站点内容：存 Worker KV，必须持有通过验证的通行证读取，不再公开在仓库 ---------- */
     var SITE_CACHE_KEY = 'll_site_cache_v1';
     var siteLoading = false, siteLoaded = false;
-    function loadSiteContent(){
-      if (siteLoading || siteLoaded) return;
+    function readSiteCache(){
+      try{
+        var c = localStorage.getItem(SITE_CACHE_KEY);
+        if (!c) return null;
+        var j = JSON.parse(c);
+        return (j && typeof j === 'object' && j.profile) ? j : null;
+      }catch(e){ return null; }
+    }
+    function showContentNotice(msg){
+      var box = document.getElementById('contentNotice'), tx = document.getElementById('contentNoticeText');
+      if (!box || !tx) return;
+      tx.textContent = msg || '';
+      box.hidden = !msg;
+    }
+    function retryAfterNotice(){
+      showContentNotice('');
+      if (gateGetPass()){
+        loadSiteContent(true);
+        return;
+      }
+      var gate = document.getElementById('verifyGate');
+      if (gate) gate.classList.remove('out');
+      document.documentElement.classList.add('verify-pending');
+      gateBusy = false;
+      gateStart();
+    }
+    function loadSiteContent(force){
+      if (siteLoading) return;
+      if (!force && siteLoaded) return;
       siteLoading = true;
       var headers = {};
       var pass = gateGetPass();
@@ -1268,36 +1300,45 @@
           if (!j || typeof j !== 'object' || j.ok === false || !j.profile) throw new Error('内容格式错误');
           SITE = j; siteLoaded = true;
           try{ localStorage.setItem(SITE_CACHE_KEY, JSON.stringify(j)); }catch(e){}
+          showContentNotice('');
           render();
         })
         .catch(function(e){
           var needGate = e && e.message === 'NEED_GATE';
-          if (!needGate){
-            try{
-              var c = localStorage.getItem(SITE_CACHE_KEY);
-              if (c){ var cj = JSON.parse(c); if (cj && cj.profile){ SITE = cj; siteLoaded = true; render(); return; } }
-            }catch(err){}
-          }
           if (needGate){
-            if (!gateDisabled){
-              var gate = document.getElementById('verifyGate');
-              if (gate) gate.classList.remove('out');
-              document.documentElement.classList.add('verify-pending');
-              gateBusy = false;
-              gateStart();
+            if (gateDisabled){
+              var c0 = readSiteCache();
+              if (c0){ SITE = c0; siteLoaded = true; render(); showContentNotice('内容刷新失败，当前显示上次缓存'); }
+              return;
             }
+            var gate = document.getElementById('verifyGate');
+            if (gate) gate.classList.remove('out');
+            document.documentElement.classList.add('verify-pending');
+            gateBusy = false;
+            gateStart();
             return;
           }
+          var cached = readSiteCache();
+          if (cached){
+            SITE = cached; siteLoaded = true; render();
+            showContentNotice('网络异常，当前显示上次缓存的内容，请稍后重试');
+            return;
+          }
+          showContentNotice('站点内容加载失败，请检查网络后重试');
           toast('站点内容加载失败，请检查网络后重试');
         })
         .then(function(){ siteLoading = false; });
     }
+    (function(){
+      var rb = document.getElementById('contentRetry');
+      if (rb) rb.addEventListener('click', retryAfterNotice);
+    })();
 
     /* ---------- 进站安全验证（Turnstile / 自研 PoW 挑战 + Worker 验签） ---------- */
     var GATE_API = 'https://lingliong-auth.pages.dev';
     var GATE_PASS_KEY = 'll_ts_pass_v1';
     var gateBusy = false, gateWidgetId = null, gateConfig = null, gateDisabled = false, gateMode = '', gateAutoRetry = 0, gateFailTimer = null, gateDeadlineMs = 9000;
-    var gatePow = null;
+    var gatePow = null, gateRun = 0;
     function gateGetPass(){ try{ return localStorage.getItem(GATE_PASS_KEY) || ''; }catch(e){ return ''; } }
     function gateSavePass(v){ try{ if(v) localStorage.setItem(GATE_PASS_KEY, v); else localStorage.removeItem(GATE_PASS_KEY); }catch(e){} }
     function gateSetStatus(t){ var el = document.getElementById('verifyStatus'); if(el) el.textContent = t || ''; }
@@ -1345,25 +1386,35 @@
       if (gate) gate.classList.add('out');
       gateAutoRetry = 0;
       setTimeout(function(){ root.classList.remove('verify-pending'); }, 300);
-      loadSiteContent();
+      loadSiteContent(true);
     }
     function gateFailOpen(msg){
       if (gateDisabled) return;
-      gateDisabled = true; gateClearDeadline(); gatePow = null; gateBusy = false; gateAutoRetry = 0;
-      try{ sessionStorage.setItem('ll_gate_soft_v1', String(Date.now())); }catch(e){}
-      gateShowRetry(false); gateAutoBox(''); gateSetStatus(msg || '验证服务响应较慢，已自动放行');
-      setTimeout(function(){ gateUnlock(); }, 350);
+      gateRun++;
+      gateClearDeadline(); gatePow = null; gateBusy = false; gateAutoRetry = 0;
+      var cached = readSiteCache();
+      if (cached){
+        SITE = cached; siteLoaded = true; render();
+        var gate = document.getElementById('verifyGate'); if (gate) gate.classList.add('out');
+        document.documentElement.classList.remove('verify-pending');
+        gateShowRetry(false); gateAutoBox('');
+        showContentNotice((msg || '验证服务响应较慢') + '，当前显示本机缓存内容，请稍后重试');
+        return;
+      }
+      gateShowRetry(true); gateAutoBox('bad');
+      gateSetStatus((msg || '验证服务响应较慢') + '，请点击重新验证');
     }
-    function gateOnToken(token){
-      if (gateBusy) return;
+    function gateOnToken(token, run){
+      if (gateBusy || (run !== undefined && run !== gateRun)) return;
       gateBusy = true; gateShowRetry(false); gateSetStatus('正在确认验证结果…');
       gateRequest('/api/gate/verify', {token: token}, 'POST').then(function(j){
+        if (run !== undefined && run !== gateRun) return;
         if (!j || !j.ok || !j.pass) throw new Error((j && j.error) || '人机验证未通过，请重试');
         gateSavePass(j.pass);
         try{ sessionStorage.setItem('ll_human_verified_v1', '1'); }catch(e){}
         gateBusy = false; gateSetStatus('验证通过 ✓'); gateUnlock();
       }).catch(function(err){
-        if (gateDisabled) return;
+        if (gateDisabled || (run !== undefined && run !== gateRun)) return;
         gateBusy = false;
         gateSetStatus((err && err.message) || '验证失败，请重试');
         if (window.turnstile && gateWidgetId !== null){
@@ -1412,8 +1463,8 @@
       box.classList.remove('ok', 'bad');
       if (state) box.classList.add(state);
     }
-    function gateAutoSolve(){
-      if (!gatePow || gatePow.solving || !gatePow.active) return;
+    function gateAutoSolve(run){
+      if (!gatePow || gatePow.solving || !gatePow.active || (run !== undefined && run !== gateRun)) return;
       gatePow.solving = true; gateAutoBox(''); gateShowRetry(false);
       gateSetStatus('正在完成安全校验…');
       var prefix = '0'.repeat(gatePow.difficulty);
@@ -1421,15 +1472,17 @@
       var i = 0, started = Date.now();
       function finish(solution){
         gateSetStatus('正在确认验证结果…');
-        gateRequest('/api/gate/verify', {challengeId: gatePow.challengeId, solution: String(solution)}, 'POST').then(function(j){
+        var cur = gatePow;
+        gateRequest('/api/gate/verify', {challengeId: cur.challengeId, solution: String(solution)}, 'POST').then(function(j){
+          if (run !== undefined && run !== gateRun) return;
           if (!j || !j.ok || !j.pass) throw new Error((j && j.error) || '自动验证失败，请重试');
           gateSavePass(j.pass);
           try{ sessionStorage.setItem('ll_human_verified_v1', '1'); }catch(e){}
           gateBusy = false; gateAutoBox('ok'); gateSetStatus('验证通过 ✓'); gateUnlock();
-        }).catch(function(err){ if (!gateDisabled) gateAutoFail((err && err.message) || '自动验证失败，请重试'); });
+        }).catch(function(err){ if (!gateDisabled && (run === undefined || run === gateRun)) gateAutoFail((err && err.message) || '自动验证失败，请重试'); });
       }
       function step(){
-        if (!gatePow || gateDisabled) return;
+        if (!gatePow || gateDisabled || (run !== undefined && run !== gateRun)) return;
         var end = Math.min(i + 8000, 20000000);
         for (; i < end; i++){
           if (gateSha256Hex(salt + ':' + i).indexOf(prefix) === 0){ finish(i); return; }
@@ -1445,7 +1498,7 @@
       gateBusy = false; gateAutoBox('bad'); gateSetStatus(msg || '自动验证失败，请重试'); gateShowRetry(true);
     }
     /* —— 渲染两种验证方式 —— */
-    function gateRenderTurnstile(cfg){
+    function gateRenderTurnstile(cfg, run){
       gateMode = 'turnstile';
       var tsBox = document.getElementById('verifyTurnstile'), autoBox = document.getElementById('verifyAuto');
       if (tsBox) tsBox.hidden = false;
@@ -1460,7 +1513,7 @@
           sitekey: cfg.sitekey,
           theme: theme,
           language: 'zh-cn',
-          callback: gateOnToken,
+          callback: function(tk){ gateOnToken(tk, run); },
           'expired-callback': function(){ gateSetStatus('验证已过期，请重新完成验证'); },
           'timeout-callback': function(){ gateSetStatus('验证超时，请点击重新加载'); gateShowRetry(true); },
           'error-callback': function(){ gateSetStatus('验证组件出错，请重新加载'); gateShowRetry(true); return true; }
@@ -1473,7 +1526,7 @@
         throw err;
       });
     }
-    function gateRenderPow(){
+    function gateRenderPow(run){
       gateMode = 'pow';
       var tsBox = document.getElementById('verifyTurnstile'), autoBox = document.getElementById('verifyAuto');
       if (tsBox) tsBox.hidden = true;
@@ -1481,36 +1534,40 @@
       gateAutoBox('');
       gateSetStatus('正在完成安全校验…');
       return gateRequest('/api/gate/challenge', {}, 'POST').then(function(ch){
+        if (run !== undefined && run !== gateRun) return;
         if (!ch || !ch.ok || !ch.challengeId || !ch.salt) throw new Error((ch && ch.error) || '获取验证挑战失败');
         gatePow = {
           challengeId: String(ch.challengeId), salt: String(ch.salt),
           difficulty: Math.max(3, Math.min(5, Number(ch.difficulty || 4))),
-          active: true, solving: false
+          active: true, solving: false, run: run
         };
-        gateAutoSolve();
+        gateAutoSolve(run);
       }).catch(function(err){
+        if (run !== undefined && run !== gateRun) return;
         gateBusy = false; gatePow = null; gateAutoBox('bad'); throw err;
       });
     }
     function gateStart(){
       if (gateBusy || gateDisabled) return;
       var gate = document.getElementById('verifyGate'); if (!gate) return;
+      var run = ++gateRun;
       gate.classList.remove('out');
       document.documentElement.classList.add('verify-pending');
       gateBusy = true; gateShowRetry(false); gateSetStatus('正在连接安全验证服务…');
       if (!gateFailTimer){
         gateFailTimer = setTimeout(function(){
           gateFailTimer = null;
-          if (!gateDisabled) gateFailOpen('验证服务响应较慢，已自动放行');
+          if (!gateDisabled) gateFailOpen('验证服务响应较慢');
         }, gateDeadlineMs);
       }
       gateRequest('/api/gate/config').then(function(cfg){
+        if (run !== gateRun) return;
         if (!cfg || !cfg.ok) throw new Error((cfg && cfg.error) || '验证服务暂时不可用');
         gateConfig = cfg;
-        if (cfg.provider === 'turnstile') return gateRenderTurnstile(cfg);
-        return gateRenderPow();
+        if (cfg.provider === 'turnstile') return gateRenderTurnstile(cfg, run);
+        return gateRenderPow(run);
       }).catch(function(err){
-        if (gateDisabled) return;
+        if (run !== gateRun || gateDisabled) return;
         gateBusy = false;
         var msg = (err && err.message) || '验证服务加载失败，请重试';
         gateSetStatus(msg);
@@ -1518,7 +1575,7 @@
         if (transient && gateAutoRetry < 2 && !gateDisabled){
           gateAutoRetry++;
           gateSetStatus(msg + '，正在自动重试…');
-          setTimeout(function(){ if (!gateDisabled && !gateBusy) gateStart(); }, 1200);
+          setTimeout(function(){ if (run === gateRun && !gateDisabled && !gateBusy) gateStart(); }, 1200);
           return;
         }
         gateShowRetry(true);
