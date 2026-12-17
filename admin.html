@@ -1086,7 +1086,10 @@
     $('spUrl').value = sp.url || '';
     $('spFile').value = ''; $('spFileHint').textContent = '';
     var pl = $('pagesLink'); if(pl) pl.href = 'https://github.com/' + CFG.owner + '/' + CFG.repo + '/settings/pages';
-    $('avatarPrev').src = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
+    var avUrl = '/avatar.jpg' + (SITE.profile.avatarV ? '?v=' + encodeURIComponent(SITE.profile.avatarV) : '');
+    Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = avUrl; });
+    $('avatarPrev').src = avUrl;
+    Array.prototype.forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'), function(l){ l.href = avUrl; });
     renderAll();
     switchTab(curTab);
   }
@@ -1720,10 +1723,13 @@
       SITE.profile.avatarV = String(Date.now());
       return saveSite('Update avatar version');
     }).then(function(){
-      if(avatarObjUrl){ URL.revokeObjectURL(avatarObjUrl); avatarObjUrl = null; }
-      $('avatarPrev').src = '/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV);
+      var av = avatarObjUrl || ('/avatar.jpg?v=' + encodeURIComponent(SITE.profile.avatarV));
+      $('avatarPrev').src = av;
+      Array.prototype.forEach.call(document.querySelectorAll('.avatar'), function(im){ im.src = av; });
       $('avatarFile').value = '';
       btn.disabled = false; btn.style.opacity = 1;
+      hideToast();
+      toast('头像已上传 ✓ 约 30～60 秒后全站生效，期间可能仍显示旧头像');
     }).catch(function(err){
       hideToast(); alert(err.message || String(err)); btn.disabled = false; btn.style.opacity = 1;
     });
