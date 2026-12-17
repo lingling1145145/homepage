@@ -88,6 +88,6 @@
   "verify": {
     "enabled": true,
     "title": "安全验证",
-    "desc": "请完成下方人机验证"
+    "desc": "正在自动验证，请稍候"
   }
 }
