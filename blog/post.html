@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060a18">
+<title>文章 · 零零大人QWQ</title>
+<style>
+:root{--bg:#060a18;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12);--text:#eaf0ff;--muted:#8f9bc4;--cyan:#5ee7ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);line-height:1.85;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 620px at 8% -8%,rgba(56,96,255,.38) 0%,transparent 55%),radial-gradient(820px 620px at 108% 100%,rgba(150,60,255,.34) 0%,transparent 55%),var(--bg);background-attachment:fixed}
+a{color:inherit;text-decoration:none}.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;height:66px}.back{color:var(--cyan);font-size:14px;font-weight:700}.logo{font-weight:800}
+article{padding:16px 0 10px}article h1{font-size:29px;line-height:1.35;margin:0 0 10px}.lead-meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:22px}.tag{padding:2px 9px;border-radius:999px;background:rgba(94,231,255,.12);color:var(--cyan);font-weight:700}
+article h2{font-size:20px;margin:30px 0 10px;line-height:1.4}article h3{font-size:17px;margin:22px 0 8px}article p{margin:0 0 16px;color:#d3ddf5}article ul{margin:0 0 16px;padding-left:22px;color:#d3ddf5}article li{margin-bottom:6px}
+article code{padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.09);font-size:.92em}
+.loading{padding:40px 0;color:var(--muted);text-align:center}.error{padding:40px 0;color:#fda4af;text-align:center}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;padding:30px 0 44px;border-top:1px solid var(--line);margin-top:26px}
+@media(max-width:520px){article h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a class="back" href="/blog/">← 返回博客列表</a><a class="logo" href="/">零零大人QWQ</a></header>
+  <article id="post"><div class="loading">正在加载文章…</div></article>
+  <footer class="foot">© 2026 零零大人QWQ · <a href="/blog/">博客首页</a></footer>
+</div>
+<script>
+(function(){
+  var API = location.hostname === 'lingliong-auth.pages.dev' ? '' : 'https://lingliong-auth.pages.dev';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function inline(s){ return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  function render(txt){
+    var blocks = String(txt || '').split(/\n{2,}/).map(function(x){ return x.trim(); }).filter(Boolean);
+    return blocks.map(function(b){
+      if(/^###\s+/.test(b)) return '<h3>' + inline(b.replace(/^###\s+/, '')) + '</h3>';
+      if(/^##\s+/.test(b)) return '<h2>' + inline(b.replace(/^##\s+/, '')) + '</h2>';
+      if(/^-\s+/.test(b)){
+        var items = b.split(/\n/).filter(function(x){ return /^-\s+/.test(x.trim()); }).map(function(x){ return '<li>' + inline(x.trim().replace(/^-\s+/, '')) + '</li>'; });
+        return '<ul>' + items.join('') + '</ul>';
+      }
+      return '<p>' + inline(b).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+  var slug = new URLSearchParams(location.search).get('slug') || '';
+  var box = document.getElementById('post');
+  if(!/^[a-z0-9-]{2,60}$/.test(slug)){ box.innerHTML = '<div class="error">文章不存在</div>'; return; }
+  fetch(API + '/api/blog/post?slug=' + encodeURIComponent(slug), {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('not found'); return r.json(); }).then(function(j){
+    var p = j && j.post; if(!p) throw new Error('not found');
+    document.title = (p.title || '文章') + ' · 零零大人QWQ';
+    box.innerHTML = '<h1>' + esc(p.title || '') + '</h1><div class="lead-meta">' + (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') + '<time>' + esc(p.date || '') + '</time></div>' + render(p.content);
+  }).catch(function(){
+    box.innerHTML = '<div class="error">文章不存在或加载失败，<a href="/blog/" style="color:#5ee7ff">返回博客列表</a></div>';
+  });
+})();
+</script>
+</body>
+</html>
