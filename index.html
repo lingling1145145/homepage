@@ -21,7 +21,7 @@
 </script>
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-g5bhA5gGIV2bnqMsKQY4lefzIwux7FqguERLPyM+F5Y=' https://challenges.cloudflare.com; style-src 'self' 'sha256-y67aQp1tmOUrde606I/UgmOZKJJsXbJs4eY6iYK5Rcw='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-sedTb1xoa57GqEM1okePIVgJYoaaDSsL+wNuOWNHbi0=' https://challenges.cloudflare.com; style-src 'self' 'sha256-y67aQp1tmOUrde606I/UgmOZKJJsXbJs4eY6iYK5Rcw='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lingliong.loc.cc/">
 <script type="application/ld+json" id="ldjson">
@@ -1789,6 +1789,9 @@
     }
     load();
   })();
+  if ('serviceWorker' in navigator && location.hostname === 'lingliong.loc.cc') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  }
 </script>
 
 </body>
