@@ -21,7 +21,7 @@
 </script>
 <title>零零大人QWQ</title>
 <meta name="description" content="零零大人QWQ 的小站 · 联系方式与应用下载">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-VihqiGKqrzICFmun9agqlZf79+qhQG6Bo1KDr2gwKVc=' https://challenges.cloudflare.com; style-src 'self' 'sha256-JFVBc9wVBR2aJql+/2+ZNfN8XOs0V3Nno42tUIeWCKU='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CrAjvBrLfGhaAHAnpJXpMGO49XPHzU1T78bm+SBNaRY=' 'sha256-g5bhA5gGIV2bnqMsKQY4lefzIwux7FqguERLPyM+F5Y=' https://challenges.cloudflare.com; style-src 'self' 'sha256-y67aQp1tmOUrde606I/UgmOZKJJsXbJs4eY6iYK5Rcw='; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; connect-src 'self' https://lingliong-auth.pages.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://lingliong.loc.cc/">
 <script type="application/ld+json" id="ldjson">
@@ -250,6 +250,7 @@
 
   /* 页脚 */
   .foot{margin-top:30px;text-align:center;color:#9aa0a8;font-size:12px;line-height:1.8}
+  .footlinks{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:4px}.footlinks a{color:#2f8f4e;text-decoration:none;font-weight:600}
   .stats{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:0 auto 10px}
   .vstat{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid rgba(21,23,26,.05);box-shadow:0 1px 2px rgba(20,24,30,.04),0 4px 12px rgba(20,24,30,.04);color:var(--ink2);font-size:12px;line-height:1;white-space:nowrap}
   .vstat svg{width:14px;height:14px;flex:none;color:var(--green)}
@@ -567,6 +568,7 @@
       <span class="vstat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>总访问次数 <b class="visit-total loading">…</b></span>
       <span class="vstat today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>今日访问量 <b class="visit-today loading">…</b></span>
     </div>
+    <div class="footlinks"><a href="/about.html">关于</a><span>·</span><a href="/blog/">博客</a></div>
     <div>© 2026 零零大人QWQ</div>
     <div>lingliong.loc.cc · 由 GitHub Pages 托管</div>
   </footer>
@@ -998,11 +1000,21 @@
       for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
       return 'dl-h' + h.toString(36);
     }
+    function isThirdPartyMirror(u){
+      try{ var h = new URL(u, location.href).hostname.toLowerCase(); return /(^|\.)gh-proxy\.com$/.test(h) || /(^|\.)ghproxy\.(net|com)$/.test(h) || /(^|\.)ghfast\.top$/.test(h); }catch(e){ return /gh-proxy|ghproxy|ghfast/i.test(String(u || '')); }
+    }
+    function thirdPartyMirrorFor(u){
+      try{ var p = new URL(u, location.href); if (/(^|\.)github\.com$/i.test(p.hostname)) return 'https://gh-proxy.com/' + u; }catch(e){}
+      return '';
+    }
     function registerMirrors(it, k, isApp){
       var ms = Array.isArray(it.mirrors) ? it.mirrors.map(function(u){ return String(u || '').trim(); }).filter(Boolean) : [];
       if (!ms.length) return;
       var primary = String(isApp ? (it.href || '') : (it.file || ''));
-      MIRROR_MAP[k] = {title: isApp ? (it.title || '') : (it.name || ''), urls: [primary].concat(ms), save: it.save || '', type: it.type || '', app: !!isApp, sha256: it.sha256 || '', md5: it.md5 || ''};
+      var urls = [primary].concat(ms);
+      var extra = thirdPartyMirrorFor(primary);
+      if (extra && urls.indexOf(extra) === -1) urls.push(extra);
+      MIRROR_MAP[k] = {title: isApp ? (it.title || '') : (it.name || ''), urls: urls, save: it.save || '', type: it.type || '', app: !!isApp, sha256: it.sha256 || '', md5: it.md5 || ''};
     }
     function mirPill(it, k){
       var ms = Array.isArray(it.mirrors) ? it.mirrors.filter(Boolean) : [];
@@ -1033,7 +1045,7 @@
       var lineUrls = info.urls.slice().sort(function(a, b){ return (isGithubHost(a) ? 1 : 0) - (isGithubHost(b) ? 1 : 0); });
       document.getElementById('dlSheetTitle').textContent = (info.title || '选择下载线路') + ' · 选择线路';
       document.getElementById('dlLines').innerHTML = lineUrls.map(function(u, i){
-        var label = isGithubHost(u) ? 'GitHub 原线路' : (i === 0 ? '推荐线路' : '备用 ' + i);
+        var label = isGithubHost(u) ? 'GitHub 原线路' : (isThirdPartyMirror(u) ? '第三方镜像' : (i === 0 ? '推荐线路' : '备用 ' + i));
         return '<div class="fline" data-lu="' + esc(u) + '" role="button" tabindex="0"><span class="fn">' + label + '</span><span class="fu">' + esc(fmtHost(u)) + '</span><span class="fg">下载 ›</span></div>';
       }).join('');
       var dh = document.getElementById('dlHash');
