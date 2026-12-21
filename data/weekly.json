@@ -1,50 +1,45 @@
 {
-  "generatedAt": "2026-12-17T20:35:55+08:00",
-  "weekStart": "2026-12-07",
-  "weekEnd": "2026-12-13",
-  "visitsTotal": 0,
-  "cumulative": 251,
+  "generatedAt": "2026-12-21T15:31:40+08:00",
+  "weekStart": "2026-12-14",
+  "weekEnd": "2026-12-20",
+  "visitsTotal": 296,
+  "cumulative": 304,
   "daily": [
     {
-      "date": "2026-12-07",
+      "date": "2026-12-14",
       "count": 0
     },
     {
-      "date": "2026-12-08",
+      "date": "2026-12-15",
       "count": 0
     },
     {
-      "date": "2026-12-09",
+      "date": "2026-12-16",
       "count": 0
     },
     {
-      "date": "2026-12-10",
-      "count": 0
+      "date": "2026-12-17",
+      "count": 264
     },
     {
-      "date": "2026-12-11",
-      "count": 0
+      "date": "2026-12-18",
+      "count": 12
     },
     {
-      "date": "2026-12-12",
-      "count": 0
+      "date": "2026-12-19",
+      "count": 9
     },
     {
-      "date": "2026-12-13",
-      "count": 0
+      "date": "2026-12-20",
+      "count": 11
     }
   ],
-  "downloadsTotal": 33,
+  "downloadsTotal": 19,
   "downloads": [
     {
       "name": "一键解锁 · 天玑版",
       "type": "应用",
-      "count": 17
-    },
-    {
-      "name": "一键解锁 · 骁龙版",
-      "type": "应用",
-      "count": 16
+      "count": 19
     }
   ]
 }
