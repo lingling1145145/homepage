@@ -1,37 +1,37 @@
 {
-  "generatedAt": "2026-12-21T15:31:40+08:00",
-  "weekStart": "2026-12-14",
-  "weekEnd": "2026-12-20",
-  "visitsTotal": 296,
-  "cumulative": 304,
+  "generatedAt": "2026-12-28T16:28:33+08:00",
+  "weekStart": "2026-12-21",
+  "weekEnd": "2026-12-27",
+  "visitsTotal": 4,
+  "cumulative": 307,
   "daily": [
     {
-      "date": "2026-12-14",
+      "date": "2026-12-21",
+      "count": 1
+    },
+    {
+      "date": "2026-12-22",
+      "count": 2
+    },
+    {
+      "date": "2026-12-23",
       "count": 0
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-24",
       "count": 0
     },
     {
-      "date": "2026-12-16",
+      "date": "2026-12-25",
+      "count": 1
+    },
+    {
+      "date": "2026-12-26",
       "count": 0
     },
     {
-      "date": "2026-12-17",
-      "count": 264
-    },
-    {
-      "date": "2026-12-18",
-      "count": 12
-    },
-    {
-      "date": "2026-12-19",
-      "count": 9
-    },
-    {
-      "date": "2026-12-20",
-      "count": 11
+      "date": "2026-12-27",
+      "count": 0
     }
   ],
   "downloadsTotal": 19,
